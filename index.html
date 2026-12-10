@@ -2,81 +2,101 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<title>หลังบ้านร้านเบเกอรี่</title>
+<title>Num Bekery</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#5b3fd1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Num Bekery">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <meta name="claude:search" content="ระบบหลังบ้านร้านเบเกอรี่ รับวัตถุดิบเป็นล็อตตามราคาที่ซื้อ ใช้ล็อตเก่าก่อน (FIFO) คำนวณต้นทุนสูตรต่อชุดและต่อชิ้น ตัดสต็อกอัตโนมัติเมื่อผลิต แจ้งเตือนเมื่อวัตถุดิบไม่พอ บันทึกขายและดูกำไรขาดทุน หน้าจอใช้ได้ทั้งคอมและมือถือ">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f3f8;--card:#fff;--ink:#1d2038;--mute:#6a6e86;--line:#e3e2ec;--ac:#4b4fa8;--acx:#fff;--soft:#e6e7f7;--ok:#1f7a4d;--bad:#b3382e;--warn:#9a6212;--sh:0 1px 2px rgba(29,32,56,.06),0 6px 18px rgba(29,32,56,.05);
+:root{--bg:#f3f1fb;--bg2:#fdeaf5;--card:#fff;--ink:#1c1840;--mute:#675f8a;--line:#e6e0f5;--ac:#5b3fd1;--soft:#ece7fd;--g1:#5b3fd1;--g2:#d02fc0;--pk:#fde7f3;--hn:#fff1d6;--mn:#dff7ee;--ok:#0f8a5f;--bad:#c9293f;--warn:#a8650c;--sh:0 1px 2px rgba(60,30,140,.07),0 8px 22px rgba(91,63,209,.09);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13152200;--bg:#131522;--card:#1d2036;--ink:#eceef8;--mute:#9a9fba;--line:#32365a;--ac:#9ea4f7;--acx:#131522;--soft:#2a2e55;--ok:#6cc98f;--bad:#f08a80;--warn:#e0a85f;--sh:none;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#131522;--card:#1d2036;--ink:#eceef8;--mute:#9a9fba;--line:#32365a;--ac:#9ea4f7;--acx:#131522;--soft:#2a2e55;--ok:#6cc98f;--bad:#f08a80;--warn:#e0a85f;--sh:none;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#120f26;--bg2:#2a1236;--card:#1e1a3d;--ink:#f1eeff;--mute:#a59fcb;--line:#38316b;--ac:#a78bfa;--soft:#2d2760;--g1:#7c5cf0;--g2:#e03fb5;--pk:#3a1d44;--hn:#3d3016;--mn:#14352c;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#120f26;--bg2:#2a1236;--card:#1e1a3d;--ink:#f1eeff;--mute:#a59fcb;--line:#38316b;--ac:#a78bfa;--soft:#2d2760;--g1:#7c5cf0;--g2:#e03fb5;--pk:#3a1d44;--hn:#3d3016;--mn:#14352c;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--sh:none;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",sans-serif}
+body{background:linear-gradient(160deg,var(--bg2) 0,var(--bg) 340px) var(--bg) no-repeat;color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",sans-serif;min-height:100vh}
 h1,h2,h3{font-family:Mitr,Sarabun,sans-serif;font-weight:500;margin:0}
 h2{font-size:26px}h3{font-size:18px;margin-bottom:6px}
 .shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
 aside{position:sticky;top:0;height:100vh;padding:26px 14px;background:var(--card);border-right:1px solid var(--line)}
-.brand{font:500 22px Mitr,sans-serif;padding:0 10px 4px}
-.brand small{display:block;font:400 13px Sarabun,sans-serif;color:var(--mute);margin-top:2px}
-.nv{display:flex;flex-direction:column;gap:4px;margin-top:22px}
-.nv button{text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:11px 14px;border-radius:10px;cursor:pointer}
+.brand{display:flex;align-items:center;gap:11px;font:500 21px Mitr,sans-serif;padding:0 8px 4px;line-height:1.2}
+.brand small{display:block;font:400 12px Sarabun,sans-serif;color:var(--mute);margin-top:2px}
+.logo{flex:none;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;display:grid;place-items:center;font:500 22px Mitr,sans-serif;box-shadow:0 6px 14px rgba(160,50,190,.35)}
+.mtop{display:none}
+.nv{display:flex;flex-direction:column;gap:4px;margin-top:24px}
+.nv button{text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:11px 14px;border-radius:12px;cursor:pointer}
 .nv button:hover{background:var(--soft)}
-.nv button.on{background:var(--ac);color:var(--acx)}
+.nv button.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;box-shadow:0 6px 14px rgba(120,60,200,.3)}
 #bnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
-#bnav button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;padding:8px 2px;border-radius:10px;cursor:pointer}
-#bnav button.on{color:var(--ac);background:var(--soft);font-weight:600}
+#bnav button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;padding:8px 2px;border-radius:12px;cursor:pointer}
+#bnav button.on{color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));font-weight:600}
 main{padding:30px 34px 60px;max-width:1000px;width:100%}
 .sub{color:var(--mute);margin:2px 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px;box-shadow:var(--sh)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px;box-shadow:var(--sh)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .two{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .two .card{margin:0}
 .big{font:500 28px Mitr,sans-serif;line-height:1.2}
 .mute{color:var(--mute);font-size:14px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
-.hero{background:var(--ac);color:var(--acx);border-radius:18px;padding:20px}
-.hero .mute{color:inherit;opacity:.8}.hero .big{font-size:38px}
+.hero{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:18px;padding:20px;box-shadow:0 10px 24px rgba(140,60,200,.32)}
+.hero .mute{color:#fff;opacity:.85}.hero .big{font-size:38px}
+.tint{border:0;box-shadow:none}
+.t-pk{background:var(--pk)}.t-hn{background:var(--hn)}.t-mn{background:var(--mn)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:10px 0 0}
 label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px;flex:1 1 130px}
 input,select{font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0;width:100%}
 input:focus,select:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-.btn{background:var(--ac);color:var(--acx);border:0;padding:11px 20px;border-radius:10px;font:600 16px Sarabun,sans-serif;cursor:pointer;flex:0 0 auto}
-.btn.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.btn{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:0;padding:11px 20px;border-radius:10px;font:600 16px Sarabun,sans-serif;cursor:pointer;flex:0 0 auto;box-shadow:0 5px 12px rgba(130,60,200,.28)}
+.btn.g{background:transparent;color:var(--ac);border:1px solid var(--ac);box-shadow:none}
+.btn.dl{background:transparent;color:var(--bad);border:1px solid var(--bad);box-shadow:none}
+.btn.dng{background:var(--bad);box-shadow:none}
 .btn.s{padding:6px 12px;font-size:14px}
 .seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:16px}
 .seg button{border:0;background:none;color:var(--ink);font:inherit;padding:7px 16px;border-radius:9px;cursor:pointer}
-.seg button.on{background:var(--card);box-shadow:var(--sh);font-weight:600}
+.seg button.on{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;font-weight:600}
 .tw{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{color:var(--mute);font-weight:600;font-size:13px}
+th{color:var(--ac);font-weight:600;font-size:13px}
 td.n,th.n{text-align:right}
 .bars{display:flex;gap:8px;height:150px}
 .col{flex:1;display:flex;flex-direction:column;min-width:0}
 .track{flex:1;display:flex;align-items:flex-end;justify-content:center}
-.bar{width:100%;max-width:46px;background:var(--soft);border-radius:7px 7px 0 0;min-height:3px;display:flex;align-items:flex-end}
-.bar i{display:block;width:100%;background:var(--ac);border-radius:7px 7px 0 0}
+.bar{width:100%;max-width:46px;background:var(--pk);border-radius:8px 8px 0 0;min-height:4px;display:flex;align-items:flex-end}
+.bar i{display:block;width:100%;background:linear-gradient(180deg,var(--g2),var(--g1));border-radius:8px 8px 0 0}
 .col span{text-align:center;font-size:12px;color:var(--mute);margin-top:4px}
-.lot{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:var(--bg);margin-top:6px;font-size:14px}
-.tag{font-size:12px;background:var(--ac);color:var(--acx);padding:1px 8px;border-radius:20px;margin-left:6px}
-.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:20px;background:var(--soft)}
+.lot{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:var(--hn);border-left:4px solid #f5a524;margin-top:6px;font-size:14px}
+.lot.f{border-left-color:var(--ok)}
+.tag{font-size:12px;background:var(--ok);color:#fff;padding:1px 8px;border-radius:20px;margin-left:6px}
+.pill{display:inline-block;font-size:13px;padding:2px 12px;border-radius:20px;background:var(--soft);align-self:flex-start}
+.pill.ok{background:var(--mn)}.pill.bad{background:var(--pk)}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;max-width:92vw;padding:11px 18px;border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
 #toast.e{background:var(--bad);color:#fff}
-.ov{position:fixed;inset:0;z-index:50;background:rgba(10,12,30,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(20,10,50,.6);display:flex;align-items:center;justify-content:center;padding:16px}
 .dlg{background:var(--card);border-radius:18px;padding:22px;max-width:480px;width:100%;max-height:85vh;overflow:auto}
 .dlg h3{color:var(--bad)}
+.dlg.n h3{color:var(--ink)}
 @media (max-width:859px){
 .shell{display:block}aside{display:none}#bnav{display:flex}
-main{padding:20px 14px calc(96px + env(safe-area-inset-bottom,0px))}
+.mtop{display:flex;align-items:center;gap:11px;padding:14px 16px 0;font:500 20px Mitr,sans-serif;line-height:1.2}
+.mtop .logo{width:38px;height:38px;font-size:20px}
+.mtop small{display:block;font:400 12px Sarabun,sans-serif;color:var(--mute)}
+main{padding:16px 14px calc(96px + env(safe-area-inset-bottom,0px))}
 h2{font-size:22px}.hero .big{font-size:34px}
 }
 </style>
 </head>
 <body>
+<div class="mtop"><span class="logo">N</span><span>Num Bekery<small>ระบบหลังบ้านร้านเบเกอรี่</small></span></div>
 <div class="shell">
-<aside><div class="brand">ร้านเบเกอรี่<small>ระบบหลังบ้าน</small></div><div class="nv" id="side"></div></aside>
+<aside><div class="brand"><span class="logo">N</span><span>Num Bekery<small>ระบบหลังบ้านร้านเบเกอรี่</small></span></div><div class="nv" id="side"></div></aside>
 <main id="app"></main>
 </div>
 <nav id="bnav"></nav>
@@ -167,6 +187,19 @@ function sell(){const r=rec($('sr')),q=num('sq'),p=num('sp');
 function exp(){const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(S,null,1));a.download='bakery-backup.json';a.click()}
 function imp(el){const fl=el.files[0];if(!fl)return;const r=new FileReader();
  r.onload=()=>{try{const v=JSON.parse(r.result);if(!v.ing||!v.rec)throw 0;S=v;save();render();say('นำเข้าข้อมูลแล้ว')}catch(e){say('ไฟล์นี้ไม่ใช่ไฟล์สำรองของระบบ',1)}};r.readAsText(fl)}
+function confirmM(title,body,action,label){document.getElementById('modal').innerHTML=`<div class="ov" onclick="closeM()"><div class="dlg n" role="alertdialog" onclick="event.stopPropagation()"><h3>${title}</h3><p>${body}</p><div class="row"><button class="btn g" onclick="closeM()">ยกเลิก</button><button class="btn dng" onclick="${action}">${label}</button></div></div></div>`}
+function askDelRec(id){const r=rec(id),q=(S.fin[id]||{}).q||0;
+ confirmM('ลบสูตร '+esc(r.name)+' ?','สูตรนี้จะถูกลบถาวร'+(q>0?' และสินค้าสำเร็จรูปที่เหลืออยู่ '+f(q)+' ชิ้นจะหายจากสต็อกด้วย':'')+' ส่วนประวัติการขายเดิมยังอยู่ครบ',"delRec('"+id+"')",'ลบสูตร')}
+function delRec(id){S.rec=S.rec.filter(r=>r.id!=id);delete S.fin[id];save();closeM();render();say('ลบสูตรแล้ว')}
+function askDelIng(id){const i=ing(id),used=S.rec.filter(r=>r.lines.some(l=>l.ing==id));
+ if(used.length){document.getElementById('modal').innerHTML=`<div class="ov" onclick="closeM()"><div class="dlg" role="alertdialog" onclick="event.stopPropagation()"><h3>ลบไม่ได้ เพราะยังใช้อยู่ในสูตร</h3><p>${esc(i.name)} ถูกใช้ในสูตร: <b>${used.map(r=>esc(r.name)).join(', ')}</b></p><p class="mute">ไปแท็บสูตร แล้วลบวัตถุดิบนี้ออกจากสูตรก่อน จึงจะลบได้</p><div class="row"><button class="btn g" onclick="closeM()">ปิด</button><button class="btn" onclick="go('rec')">ไปที่แท็บสูตร</button></div></div></div>`;return}
+ const q=stock(i);confirmM('ลบวัตถุดิบ '+esc(i.name)+' ?','จะลบถาวร'+(q>0?' และสต็อกที่เหลืออยู่ '+f(q)+' '+esc(i.unit)+' จะหายไปด้วย':''),"delIng('"+id+"')",'ลบวัตถุดิบ')}
+function delIng(id){S.ing=S.ing.filter(i=>i.id!=id);save();closeM();render();say('ลบวัตถุดิบแล้ว')}
+let dip=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(tab=='dash')render()});
+addEventListener('appinstalled',()=>{dip=null;if(tab=='dash')render()});
+function inst(){if(!dip)return;dip.prompt();dip.userChoice.finally(()=>{dip=null;render()})}
 function go(t){tab=t;closeM();render();window.scrollTo(0,0)}
 function setP(v){period=v;render()}
 const inP=s=>{if(period=='all')return true;const d=new Date(s.date),n=new Date();
@@ -188,20 +221,20 @@ function vDash(){
  const P=[['day','วันนี้'],['month','เดือนนี้'],['all','ทั้งหมด']];
  return head()+`<div class="seg">${P.map(p=>`<button class="${period==p[0]?'on':''}" onclick="setP('${p[0]}')">${p[1]}</button>`).join('')}</div>
  <div class="grid" style="margin-bottom:16px"><div class="hero"><div class="mute">${pf>=0?'กำไร':'ขาดทุน'}</div><div class="big">${f(pf)}</div><div class="mute">${rev?f(pf/rev*100)+'% ของยอดขาย':'ยังไม่มีรายการขาย'}</div></div>
- <div class="card" style="margin:0"><div class="mute">ยอดขาย</div><div class="big">${f(rev)}</div></div>
- <div class="card" style="margin:0"><div class="mute">ต้นทุนสินค้าที่ขาย</div><div class="big">${f(cg)}</div></div></div>
+ <div class="card tint t-pk" style="margin:0"><div class="mute">ยอดขาย</div><div class="big">${f(rev)}</div></div>
+ <div class="card tint t-hn" style="margin:0"><div class="mute">ต้นทุนสินค้าที่ขาย</div><div class="big">${f(cg)}</div></div></div>
  <div class="card"><h3>7 วันล่าสุด</h3><div class="mute" style="margin-bottom:10px">แท่งอ่อนคือยอดขาย แท่งเข้มคือส่วนที่เป็นกำไร</div>
  <div class="bars">${dv.map(x=>`<div class="col"><div class="track"><div class="bar" style="height:${x.r/mx*100}%"><i style="height:${x.r?Math.max(x.p,0)/x.r*100:0}%"></i></div></div><span>${x.d.toLocaleDateString('th-TH',{weekday:'short'})}</span></div>`).join('')}</div></div>
  <div class="card"><h3>กำไรแยกตามสินค้า</h3><div class="tw"><table><tr><th>สินค้า</th><th class="n">ขาย (ชิ้น)</th><th class="n">ยอดขาย</th><th class="n">ต้นทุน</th><th class="n">กำไร</th></tr>
  ${Object.keys(by).map(k=>{const b=by[k];return `<tr><td>${esc(k)}</td><td class="n">${f(b.q)}</td><td class="n">${f(b.r)}</td><td class="n">${f(b.c)}</td><td class="n ${b.r-b.c>=0?'ok':'bad'}">${f(b.r-b.c)}</td></tr>`}).join('')||'<tr><td colspan="5" class="mute">ยังไม่มีรายการขายในช่วงนี้ ไปแท็บขายเพื่อบันทึก</td></tr>'}</table></div></div>
  <div class="two"><div class="card"><h3>สินค้าสำเร็จรูปคงเหลือ</h3>${S.rec.map(r=>`<div>${esc(r.name)}: <b>${f((S.fin[r.id]||{}).q)}</b> ชิ้น</div>`).join('')||'<div class="mute">ยังไม่มีสูตร</div>'}${empty.length?`<p class="warn">วัตถุดิบหมด: ${empty.map(i=>esc(i.name)).join(', ')}</p>`:''}</div>
- <div class="card"><h3>สำรองข้อมูล</h3><p class="mute">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้ กดสำรองไว้เป็นระยะ</p><div class="row"><button class="btn g s" onclick="exp()">ดาวน์โหลดไฟล์สำรอง</button><label style="flex:1 1 160px">นำเข้าไฟล์สำรอง<input type="file" accept=".json" onchange="imp(this)"></label></div></div></div>`}
+ ${standalone()?'':`<div class="card tint t-mn"><h3>ติดตั้งเป็นแอป</h3>${dip?'<p class="mute">ติดตั้งแล้วเปิดจากไอคอนบนหน้าจอได้เลย ไม่ต้องเปิดเบราว์เซอร์</p><button class="btn" onclick="inst()">ติดตั้งแอป</button>':'<p class="mute">คอมและ Android (Chrome): กดไอคอนติดตั้งที่ช่องที่อยู่เว็บ หรือเมนูจุดสามจุดแล้วเลือก ติดตั้งแอป<br>iPhone (Safari): กดปุ่มแชร์ แล้วเลือก เพิ่มไปยังหน้าจอโฮม</p>'}</div>`}<div class="card"><h3>สำรองข้อมูล</h3><p class="mute">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้ กดสำรองไว้เป็นระยะ</p><div class="row"><button class="btn g s" onclick="exp()">ดาวน์โหลดไฟล์สำรอง</button><label style="flex:1 1 160px">นำเข้าไฟล์สำรอง<input type="file" accept=".json" onchange="imp(this)"></label></div></div></div>`}
 
 function vIng(){
  return head()+`<div class="card"><h3>รับวัตถุดิบเข้า</h3><div class="mute">ซื้อมาราคาไม่เท่าเดิมก็รับเข้าได้เลย ระบบแยกเป็นล็อตใหม่ และเวลาผลิตจะใช้ล็อตเก่าก่อนเสมอ</div>
  <div class="row"><label>วัตถุดิบ<select id="ri">${opts(S.ing)}</select></label><label>จำนวนที่รับ<input id="rq" type="number" step="any" inputmode="decimal"></label><label>ราคารวมที่จ่าย (บาท)<input id="rp" type="number" step="any" inputmode="decimal"></label><button class="btn" onclick="receive()">รับเข้า</button></div></div>
  <div class="two">${S.ing.map(i=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${esc(i.name)}</h3><div class="big ${stock(i)<=0?'bad':''}">${f(stock(i))} <span class="mute">${esc(i.unit)}</span></div></div>
- ${i.lots.map((l,k)=>`<div class="lot"><span>${dt(l.d)}${k==0?'<span class="tag">ใช้ก่อน</span>':''}</span><span>${f(l.q)} ${esc(i.unit)} ราคา ${f(l.c)}</span></div>`).join('')||'<div class="mute">หมดสต็อก</div>'}</div>`).join('')}</div>
+ ${i.lots.map((l,k)=>`<div class="lot${k==0?' f':''}"><span>${dt(l.d)}${k==0?'<span class="tag">ใช้ก่อน</span>':''}</span><span>${f(l.q)} ${esc(i.unit)} ราคา ${f(l.c)}</span></div>`).join('')||'<div class="mute">หมดสต็อก</div>'}<div class="row"><button class="btn dl s" onclick="askDelIng('${i.id}')">ลบวัตถุดิบนี้</button></div></div>`).join('')}</div>
  <div class="card" style="margin-top:16px"><h3>เพิ่มวัตถุดิบใหม่</h3><div class="row"><label>ชื่อ<input id="in"></label><label>หน่วย เช่น กก. ฟอง<input id="iu"></label><button class="btn" onclick="addIng()">เพิ่ม</button></div></div>`}
 
 function vRec(){
@@ -211,7 +244,7 @@ function vRec(){
  ${r.lines.map((l,k)=>{const i=ing(l.ing);return `<tr><td>${esc(i.name)}</td><td class="n">${f(l.qty)} ${esc(i.unit)}</td><td class="n">${f(sim(i,l.qty))}</td><td class="n"><button class="btn g s" onclick="delLine('${r.id}',${k})">ลบ</button></td></tr>`}).join('')}
  <tr><td>ค่าอื่นๆ เช่น ห่อ ค่าแรง แก๊ส</td><td></td><td class="n">${f(r.extra)}</td><td></td></tr></table></div>
  <div class="grid" style="margin:14px 0"><div><div class="mute">ต้นทุนต่อชุด</div><div class="big">${f(batchCost(r))}</div></div><div><div class="mute">ต้นทุนต่อชิ้น</div><div class="big">${f(uc)}</div></div><div><div class="mute">กำไรต่อชิ้น</div><div class="big ${r.price>=uc?'ok':'bad'}">${f(r.price-uc)}</div></div><div><div class="mute">กำไรต่อชุด</div><div class="big ${r.price>=uc?'ok':'bad'}">${f((r.price-uc)*r.yield)}</div></div></div>
- <div class="row"><label>เพิ่มวัตถุดิบในสูตร<select id="li${r.id}">${opts(S.ing)}</select></label><label>ปริมาณต่อชุด<input id="lq${r.id}" type="number" step="any" inputmode="decimal"></label><button class="btn" onclick="addLine('${r.id}')">เพิ่ม</button><button class="btn g" onclick="check('${r.id}')">ตรวจวัตถุดิบ</button></div></div>`}).join('')+
+ <div class="row"><label>เพิ่มวัตถุดิบในสูตร<select id="li${r.id}">${opts(S.ing)}</select></label><label>ปริมาณต่อชุด<input id="lq${r.id}" type="number" step="any" inputmode="decimal"></label><button class="btn" onclick="addLine('${r.id}')">เพิ่ม</button><button class="btn g" onclick="check('${r.id}')">ตรวจวัตถุดิบ</button><button class="btn dl" onclick="askDelRec('${r.id}')">ลบสูตร</button></div></div>`}).join('')+
  `<div class="card"><h3>สร้างสูตรใหม่</h3><div class="row"><label>ชื่อสินค้า<input id="rn"></label><label>ได้กี่ชิ้นต่อชุด<input id="ry" type="number" inputmode="decimal"></label><label>ราคาขายต่อชิ้น<input id="rpz" type="number" inputmode="decimal"></label><label>ค่าอื่นๆ ต่อชุด<input id="rx" type="number" inputmode="decimal"></label><button class="btn" onclick="addRec()">สร้างสูตร</button></div></div>`}
 
 function vProd(){
@@ -230,6 +263,7 @@ function render(){
  document.getElementById('app').innerHTML={dash:vDash,ing:vIng,rec:vRec,prod:vProd,sell:vSell}[tab]();
 }
 render();
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>

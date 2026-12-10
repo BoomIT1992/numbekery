@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Num Bekery",
+  "short_name": "Num Bekery",
+  "description": "ระบบหลังบ้านร้านเบเกอรี่ สต็อก สูตร ต้นทุน และกำไร",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f1fb",
+  "theme_color": "#5b3fd1",
+  "lang": "th",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
