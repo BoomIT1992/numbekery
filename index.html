@@ -125,7 +125,40 @@ function load(){
  return seed();
 }
 let S=load(),tab='dash',period='all';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* ---- sync กับ Google Sheet ---- */
+const API='https://script.google.com/macros/s/AKfycbyC32bf97haoHRFeitJEeoS0K17V6nbzm2HZ6OT60p4lVrjEDQfpNEO1ZzprwwWB0A/exec';
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+let PW=ls('nb_pass')||'',VER=+(ls('nb_ver')||0),DIRTY=ls('nb_dirty')=='1',busy=false,again=false,st='',pt;
+function setSt(t){st=t;const e=document.getElementById('sync');if(e)e.textContent=t}
+const saveLocal=()=>{ls(KEY,JSON.stringify(S));ls('nb_ver',String(VER));ls('nb_dirty',DIRTY?'1':'0')};
+const save=()=>{DIRTY=true;saveLocal();setSt('กำลังบันทึก…');clearTimeout(pt);pt=setTimeout(push,700)};
+async function api(body){
+ const r=body?await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+  :await fetch(API+'?pass='+encodeURIComponent(PW)+'&t='+Date.now());
+ return r.json()}
+function authFail(){PW='';ls('nb_pass',null);login('รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง')}
+async function push(){
+ if(!PW)return login();if(busy){again=true;return}busy=true;
+ try{const r=await api({pass:PW,base:VER,state:S});
+  if(r.ok){VER=r.version;DIRTY=false;saveLocal();setSt('บันทึกลง Google Sheet แล้ว')}
+  else if(r.error=='wrong_pass')authFail();
+  else if(r.error=='conflict'){S=r.state;VER=r.version;DIRTY=false;saveLocal();render();
+   say('มีการแก้ไขจากอีกเครื่องก่อนหน้า ระบบโหลดข้อมูลล่าสุดแล้ว กรุณาทำรายการล่าสุดอีกครั้ง',1);setSt('อัปเดตจากอีกเครื่องแล้ว')}
+  else setSt('บันทึกไม่สำเร็จ จะลองใหม่')}
+ catch(e){setSt('ออฟไลน์อยู่ ข้อมูลเก็บในเครื่องไว้ก่อน จะส่งขึ้น Sheet เมื่อออนไลน์')}
+ busy=false;if(again){again=false;push()}}
+async function pull(){
+ if(!PW)return login();if(DIRTY)return push();
+ try{setSt('กำลังโหลดจาก Google Sheet…');const r=await api();
+  if(!r.ok)return r.error=='wrong_pass'?authFail():setSt('โหลดไม่สำเร็จ');
+  if(r.state){if(r.version!=VER||JSON.stringify(r.state)!=JSON.stringify(S)){S=r.state;VER=r.version;saveLocal();closeM();render()}setSt('ข้อมูลตรงกับ Google Sheet แล้ว')}
+  else{VER=r.version||0;DIRTY=true;await push()}}
+ catch(e){setSt('ออฟไลน์อยู่ ใช้ข้อมูลในเครื่องไปก่อน')}}
+function login(msg){document.getElementById('modal').innerHTML=`<div class="ov"><div class="dlg n" role="dialog"><h3>เข้าสู่ระบบร้าน</h3><p class="mute">ใส่รหัสเดียวกับที่ตั้งไว้ใน Apps Script ใส่ครั้งเดียวต่อเครื่อง</p>${msg?`<p class="bad">${msg}</p>`:''}<label>รหัส<input id="pw" type="password" onkeydown="if(event.key=='Enter')doLogin()"></label><div class="row"><button class="btn" onclick="doLogin()">เข้าสู่ระบบ</button></div></div></div>`;setTimeout(()=>{const e=document.getElementById('pw');if(e)e.focus()},50)}
+function doLogin(){const v=$('pw').trim();if(!v)return;PW=v;ls('nb_pass',v);closeM();pull()}
+function logout(){PW='';ls('nb_pass',null);login()}
+function boot(){pull();addEventListener('online',()=>DIRTY?push():pull());
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&!busy)pull()})}
 const $=id=>document.getElementById(id).value;
 const num=id=>parseFloat($(id));
 const f=n=>(+n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
@@ -228,7 +261,7 @@ function vDash(){
  <div class="card"><h3>กำไรแยกตามสินค้า</h3><div class="tw"><table><tr><th>สินค้า</th><th class="n">ขาย (ชิ้น)</th><th class="n">ยอดขาย</th><th class="n">ต้นทุน</th><th class="n">กำไร</th></tr>
  ${Object.keys(by).map(k=>{const b=by[k];return `<tr><td>${esc(k)}</td><td class="n">${f(b.q)}</td><td class="n">${f(b.r)}</td><td class="n">${f(b.c)}</td><td class="n ${b.r-b.c>=0?'ok':'bad'}">${f(b.r-b.c)}</td></tr>`}).join('')||'<tr><td colspan="5" class="mute">ยังไม่มีรายการขายในช่วงนี้ ไปแท็บขายเพื่อบันทึก</td></tr>'}</table></div></div>
  <div class="two"><div class="card"><h3>สินค้าสำเร็จรูปคงเหลือ</h3>${S.rec.map(r=>`<div>${esc(r.name)}: <b>${f((S.fin[r.id]||{}).q)}</b> ชิ้น</div>`).join('')||'<div class="mute">ยังไม่มีสูตร</div>'}${empty.length?`<p class="warn">วัตถุดิบหมด: ${empty.map(i=>esc(i.name)).join(', ')}</p>`:''}</div>
- ${standalone()?'':`<div class="card tint t-mn"><h3>ติดตั้งเป็นแอป</h3>${dip?'<p class="mute">ติดตั้งแล้วเปิดจากไอคอนบนหน้าจอได้เลย ไม่ต้องเปิดเบราว์เซอร์</p><button class="btn" onclick="inst()">ติดตั้งแอป</button>':'<p class="mute">คอมและ Android (Chrome): กดไอคอนติดตั้งที่ช่องที่อยู่เว็บ หรือเมนูจุดสามจุดแล้วเลือก ติดตั้งแอป<br>iPhone (Safari): กดปุ่มแชร์ แล้วเลือก เพิ่มไปยังหน้าจอโฮม</p>'}</div>`}<div class="card"><h3>สำรองข้อมูล</h3><p class="mute">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้ กดสำรองไว้เป็นระยะ</p><div class="row"><button class="btn g s" onclick="exp()">ดาวน์โหลดไฟล์สำรอง</button><label style="flex:1 1 160px">นำเข้าไฟล์สำรอง<input type="file" accept=".json" onchange="imp(this)"></label></div></div></div>`}
+ ${standalone()?'':`<div class="card tint t-mn"><h3>ติดตั้งเป็นแอป</h3>${dip?'<p class="mute">ติดตั้งแล้วเปิดจากไอคอนบนหน้าจอได้เลย ไม่ต้องเปิดเบราว์เซอร์</p><button class="btn" onclick="inst()">ติดตั้งแอป</button>':'<p class="mute">คอมและ Android (Chrome): กดไอคอนติดตั้งที่ช่องที่อยู่เว็บ หรือเมนูจุดสามจุดแล้วเลือก ติดตั้งแอป<br>iPhone (Safari): กดปุ่มแชร์ แล้วเลือก เพิ่มไปยังหน้าจอโฮม</p>'}</div>`}<div class="card"><h3>ข้อมูลและการสำรอง</h3><p class="mute">ข้อมูลเก็บใน Google Sheet ทุกเครื่องเห็นชุดเดียวกัน</p><p id="sync">${esc(st)}</p><div class="row"><button class="btn g s" onclick="pull()">โหลดข้อมูลล่าสุด</button><button class="btn g s" onclick="logout()">ออกจากระบบเครื่องนี้</button></div><div class="row"><button class="btn g s" onclick="exp()">ดาวน์โหลดไฟล์สำรอง</button><label style="flex:1 1 160px">นำเข้าไฟล์สำรอง<input type="file" accept=".json" onchange="imp(this)"></label></div></div></div>`}
 
 function vIng(){
  return head()+`<div class="card"><h3>รับวัตถุดิบเข้า</h3><div class="mute">ซื้อมาราคาไม่เท่าเดิมก็รับเข้าได้เลย ระบบแยกเป็นล็อตใหม่ และเวลาผลิตจะใช้ล็อตเก่าก่อนเสมอ</div>
@@ -262,7 +295,7 @@ function render(){
  document.getElementById('side').innerHTML=nav;document.getElementById('bnav').innerHTML=nav;
  document.getElementById('app').innerHTML={dash:vDash,ing:vIng,rec:vRec,prod:vProd,sell:vSell}[tab]();
 }
-render();
+render();boot();
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
