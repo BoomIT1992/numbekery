@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>หลังบ้านร้านเบเกอรี่</title>
+<meta name="claude:search" content="ระบบหลังบ้านร้านเบเกอรี่ รับวัตถุดิบเป็นล็อตตามราคาที่ซื้อ ใช้ล็อตเก่าก่อน (FIFO) คำนวณต้นทุนสูตรต่อชุดและต่อชิ้น ตัดสต็อกอัตโนมัติเมื่อผลิต แจ้งเตือนเมื่อวัตถุดิบไม่พอ บันทึกขายและดูกำไรขาดทุน หน้าจอใช้ได้ทั้งคอมและมือถือ">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f3f8;--card:#fff;--ink:#1d2038;--mute:#6a6e86;--line:#e3e2ec;--ac:#4b4fa8;--acx:#fff;--soft:#e6e7f7;--ok:#1f7a4d;--bad:#b3382e;--warn:#9a6212;--sh:0 1px 2px rgba(29,32,56,.06),0 6px 18px rgba(29,32,56,.05);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13152200;--bg:#131522;--card:#1d2036;--ink:#eceef8;--mute:#9a9fba;--line:#32365a;--ac:#9ea4f7;--acx:#131522;--soft:#2a2e55;--ok:#6cc98f;--bad:#f08a80;--warn:#e0a85f;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131522;--card:#1d2036;--ink:#eceef8;--mute:#9a9fba;--line:#32365a;--ac:#9ea4f7;--acx:#131522;--soft:#2a2e55;--ok:#6cc98f;--bad:#f08a80;--warn:#e0a85f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",sans-serif}
+h1,h2,h3{font-family:Mitr,Sarabun,sans-serif;font-weight:500;margin:0}
+h2{font-size:26px}h3{font-size:18px;margin-bottom:6px}
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:26px 14px;background:var(--card);border-right:1px solid var(--line)}
+.brand{font:500 22px Mitr,sans-serif;padding:0 10px 4px}
+.brand small{display:block;font:400 13px Sarabun,sans-serif;color:var(--mute);margin-top:2px}
+.nv{display:flex;flex-direction:column;gap:4px;margin-top:22px}
+.nv button{text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:11px 14px;border-radius:10px;cursor:pointer}
+.nv button:hover{background:var(--soft)}
+.nv button.on{background:var(--ac);color:var(--acx)}
+#bnav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+#bnav button{flex:1;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;padding:8px 2px;border-radius:10px;cursor:pointer}
+#bnav button.on{color:var(--ac);background:var(--soft);font-weight:600}
+main{padding:30px 34px 60px;max-width:1000px;width:100%}
+.sub{color:var(--mute);margin:2px 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px;box-shadow:var(--sh)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.two .card{margin:0}
+.big{font:500 28px Mitr,sans-serif;line-height:1.2}
+.mute{color:var(--mute);font-size:14px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.hero{background:var(--ac);color:var(--acx);border-radius:18px;padding:20px}
+.hero .mute{color:inherit;opacity:.8}.hero .big{font-size:38px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:10px 0 0}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px;flex:1 1 130px}
+input,select{font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.btn{background:var(--ac);color:var(--acx);border:0;padding:11px 20px;border-radius:10px;font:600 16px Sarabun,sans-serif;cursor:pointer;flex:0 0 auto}
+.btn.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.btn.s{padding:6px 12px;font-size:14px}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;margin-bottom:16px}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;padding:7px 16px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:var(--sh);font-weight:600}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td.n,th.n{text-align:right}
+.bars{display:flex;gap:8px;height:150px}
+.col{flex:1;display:flex;flex-direction:column;min-width:0}
+.track{flex:1;display:flex;align-items:flex-end;justify-content:center}
+.bar{width:100%;max-width:46px;background:var(--soft);border-radius:7px 7px 0 0;min-height:3px;display:flex;align-items:flex-end}
+.bar i{display:block;width:100%;background:var(--ac);border-radius:7px 7px 0 0}
+.col span{text-align:center;font-size:12px;color:var(--mute);margin-top:4px}
+.lot{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:8px;background:var(--bg);margin-top:6px;font-size:14px}
+.tag{font-size:12px;background:var(--ac);color:var(--acx);padding:1px 8px;border-radius:20px;margin-left:6px}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:20px;background:var(--soft)}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;max-width:92vw;padding:11px 18px;border-radius:12px;background:var(--ink);color:var(--bg);box-shadow:0 8px 24px rgba(0,0,0,.25);display:none}
+#toast.e{background:var(--bad);color:#fff}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,12,30,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:var(--card);border-radius:18px;padding:22px;max-width:480px;width:100%;max-height:85vh;overflow:auto}
+.dlg h3{color:var(--bad)}
+@media (max-width:859px){
+.shell{display:block}aside{display:none}#bnav{display:flex}
+main{padding:20px 14px calc(96px + env(safe-area-inset-bottom,0px))}
+h2{font-size:22px}.hero .big{font-size:34px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside><div class="brand">ร้านเบเกอรี่<small>ระบบหลังบ้าน</small></div><div class="nv" id="side"></div></aside>
+<main id="app"></main>
+</div>
+<nav id="bnav"></nav>
+<div id="toast"></div>
+<div id="modal"></div>
+<script>
+const KEY='bakery_v2';
+const seed=()=>({
+ ing:[
+  {id:'i1',name:'แป้งสาลี',unit:'กก.',last:34,lots:[{id:'l1',d:Date.now()-864e6*9,q:3,c:30},{id:'l2',d:Date.now()-864e6*2,q:10,c:34}]},
+  {id:'i2',name:'เนย',unit:'กก.',last:280,lots:[{id:'l3',d:Date.now()-864e6*3,q:3,c:280}]},
+  {id:'i3',name:'น้ำตาล',unit:'กก.',last:28,lots:[{id:'l4',d:Date.now()-864e6*3,q:5,c:28}]},
+  {id:'i4',name:'ไข่ไก่',unit:'ฟอง',last:4.5,lots:[{id:'l5',d:Date.now()-864e6,q:60,c:4.5}]}],
+ rec:[{id:'r1',name:'คุกกี้เนย',yield:20,price:25,extra:15,lines:[{ing:'i1',qty:0.5},{ing:'i2',qty:0.25},{ing:'i3',qty:0.2},{ing:'i4',qty:2}]}],
+ fin:{},sales:[],n:10});
+function migrate(o){
+ const g=seed();
+ const ing=o.ing.map((x,k)=>({id:x.id,name:x.name,unit:x.unit,last:x.cost||0,lots:x.stock>0?[{id:'m'+k,d:Date.now(),q:x.stock,c:x.cost||0}]:[]}));
+ const fin={};Object.keys(o.fin||{}).forEach(id=>{const r=o.rec.find(z=>z.id==id);if(!r)return;
+  const bc=r.lines.reduce((s,l)=>s+l.qty*((ing.find(i=>i.id==l.ing)||{}).last||0),0)+(r.extra||0);fin[id]={q:o.fin[id],c:o.fin[id]*bc/r.yield}});
+ return {ing,rec:o.rec,fin,sales:o.sales||[],n:(o.n||10)+100};
+}
+function load(){
+ try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.ing)return v}catch(e){}
+ try{const o=JSON.parse(localStorage.getItem('bakery_v1'));if(o&&o.ing)return migrate(o)}catch(e){}
+ return seed();
+}
+let S=load(),tab='dash',period='all';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id).value;
+const num=id=>parseFloat($(id));
+const f=n=>(+n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ing=id=>S.ing.find(x=>x.id==id);
+const rec=id=>S.rec.find(x=>x.id==id);
+const uid=p=>p+(S.n++);
+const dt=t=>new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+
+/* ---- stock by lots, oldest first (FIFO) ---- */
+const stock=i=>i.lots.reduce((s,l)=>s+l.q,0);
+function sim(i,q){let c=0,r=q;for(const l of i.lots){const t=Math.min(r,l.q);c+=t*l.c;r-=t;if(r<=1e-9)break}return c+Math.max(r,0)*i.last}
+function take(i,q){let c=0;while(q>1e-9&&i.lots.length){const l=i.lots[0],t=Math.min(q,l.q);c+=t*l.c;l.q-=t;q-=t;if(l.q<=1e-9)i.lots.shift()}return c}
+const batchCost=r=>r.lines.reduce((s,l)=>s+sim(ing(l.ing),l.qty),0)+(r.extra||0);
+const unitCost=r=>batchCost(r)/r.yield;
+const lack=(r,b)=>r.lines.map(l=>{const i=ing(l.ing);return{i,need:l.qty*b,have:stock(i)}}).filter(x=>x.have+1e-9<x.need);
+const canMake=r=>r.lines.length?Math.floor(Math.min(...r.lines.map(l=>stock(ing(l.ing))/l.qty))+1e-9):0;
+
+/* ---- feedback ---- */
+let tm;
+function say(t,bad){const e=document.getElementById('toast');e.textContent=t;e.className=bad?'e':'';e.style.display='block';clearTimeout(tm);tm=setTimeout(()=>e.style.display='none',3500)}
+function closeM(){document.getElementById('modal').innerHTML=''}
+function warn(r,b,list){
+ document.getElementById('modal').innerHTML=`<div class="ov" onclick="closeM()"><div class="dlg" role="alertdialog" onclick="event.stopPropagation()"><h3>วัตถุดิบไม่เพียงพอ</h3><p class="mute">${esc(r.name)} จำนวน ${f(b)} ชุด ต้องใช้วัตถุดิบมากกว่าที่มีอยู่ในสต็อก</p><div class="tw"><table><tr><th>วัตถุดิบ</th><th class="n">ต้องใช้</th><th class="n">มีอยู่</th><th class="n">ขาด</th></tr>${list.map(x=>`<tr><td>${esc(x.i.name)}</td><td class="n">${f(x.need)}</td><td class="n">${f(x.have)}</td><td class="n bad">${f(x.need-x.have)} ${esc(x.i.unit)}</td></tr>`).join('')}</table></div><div class="row"><button class="btn g" onclick="closeM()">ปิด</button><button class="btn" onclick="closeM();go('ing')">ไปรับของเข้า</button></div></div></div>`}
+
+/* ---- actions ---- */
+function addIng(){const name=$('in').trim(),unit=$('iu').trim();if(!name||!unit)return say('กรอกชื่อและหน่วยก่อน',1);
+ S.ing.push({id:uid('i'),name,unit,last:0,lots:[]});save();render();say('เพิ่มวัตถุดิบแล้ว: '+name)}
+function receive(){const i=ing($('ri')),q=num('rq'),p=num('rp');
+ if(!i)return say('ยังไม่มีวัตถุดิบ เพิ่มก่อน',1);
+ if(!(q>0)||!(p>=0))return say('ใส่จำนวนและราคารวมให้ถูกต้อง',1);
+ i.lots.push({id:uid('l'),d:Date.now(),q,c:p/q});i.last=p/q;save();render();
+ say('รับเข้า '+i.name+' '+f(q)+' '+i.unit+' ราคา '+f(p/q)+' บาท ต่อ '+i.unit+' เป็นล็อตใหม่')}
+function addRec(){const name=$('rn').trim(),y=num('ry'),p=num('rpz'),x=num('rx')||0;
+ if(!name||!(y>0)||!(p>=0))return say('กรอกชื่อ จำนวนชิ้นต่อชุด และราคาขาย',1);
+ S.rec.push({id:uid('r'),name,yield:y,price:p,extra:x,lines:[]});save();render();say('สร้างสูตรแล้ว เพิ่มวัตถุดิบในสูตรได้เลย')}
+function addLine(rid){const q=num('lq'+rid);if(!(q>0))return say('ใส่ปริมาณวัตถุดิบต่อชุด',1);
+ const r=rec(rid),i=$('li'+rid),e=r.lines.find(l=>l.ing==i);
+ if(e)e.qty+=q;else r.lines.push({ing:i,qty:q});save();render();
+ const m=lack(r,1);if(m.length)warn(r,1,m);else say('เพิ่มวัตถุดิบในสูตรแล้ว')}
+function delLine(rid,k){rec(rid).lines.splice(k,1);save();render()}
+function check(rid){const r=rec(rid),m=lack(r,1);if(m.length)warn(r,1,m);else say('วัตถุดิบพอสำหรับผลิต 1 ชุด')}
+function produce(){const r=rec($('pr')),b=num('pb');
+ if(!r)return say('ยังไม่มีสูตร',1);
+ if(!(b>0))return say('ใส่จำนวนชุดที่ผลิต',1);
+ if(!r.lines.length)return say('สูตรนี้ยังไม่มีวัตถุดิบ',1);
+ const m=lack(r,b);if(m.length)return warn(r,b,m);
+ let c=(r.extra||0)*b;r.lines.forEach(l=>{c+=take(ing(l.ing),l.qty*b)});
+ const x=S.fin[r.id]=S.fin[r.id]||{q:0,c:0};x.q+=r.yield*b;x.c+=c;save();render();
+ say('ผลิต '+r.name+' '+f(b)+' ชุด ได้ '+f(r.yield*b)+' ชิ้น ต้นทุนชิ้นละ '+f(c/(r.yield*b))+' บาท ตัดสต็อกแล้ว')}
+function sell(){const r=rec($('sr')),q=num('sq'),p=num('sp');
+ if(!r)return say('ยังไม่มีสินค้า',1);
+ if(!(q>0)||!(p>=0))return say('ใส่จำนวนและราคาขายต่อชิ้น',1);
+ const x=S.fin[r.id]||{q:0,c:0};
+ if(x.q+1e-9<q)return say('สินค้าสำเร็จรูปไม่พอ มีอยู่ '+f(x.q)+' ชิ้น ไปแท็บผลิตก่อน',1);
+ const cg=x.c/x.q*q;x.q-=q;x.c-=cg;S.fin[r.id]=x;
+ S.sales.push({id:uid('s'),date:new Date().toISOString(),rec:r.id,name:r.name,qty:q,price:p,cogs:cg});
+ save();render();say('บันทึกขาย '+r.name+' '+f(q)+' ชิ้น รวม '+f(q*p)+' บาท')}
+function exp(){const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(S,null,1));a.download='bakery-backup.json';a.click()}
+function imp(el){const fl=el.files[0];if(!fl)return;const r=new FileReader();
+ r.onload=()=>{try{const v=JSON.parse(r.result);if(!v.ing||!v.rec)throw 0;S=v;save();render();say('นำเข้าข้อมูลแล้ว')}catch(e){say('ไฟล์นี้ไม่ใช่ไฟล์สำรองของระบบ',1)}};r.readAsText(fl)}
+function go(t){tab=t;closeM();render();window.scrollTo(0,0)}
+function setP(v){period=v;render()}
+const inP=s=>{if(period=='all')return true;const d=new Date(s.date),n=new Date();
+ return period=='day'?d.toDateString()==n.toDateString():(d.getMonth()==n.getMonth()&&d.getFullYear()==n.getFullYear())};
+const opts=a=>a.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+
+/* ---- views ---- */
+const TABS=[['dash','ภาพรวม','ภาพรวมกำไรขาดทุนของร้าน'],['ing','วัตถุดิบ','รับของเข้าและดูสต็อกแยกตามล็อตราคา'],['rec','สูตร','ต้นทุนต่อชุดและต่อชิ้น คำนวณจากล็อตเก่าสุดก่อน'],['prod','ผลิต','ผลิตแล้วระบบตัดวัตถุดิบตามสูตรให้อัตโนมัติ'],['sell','ขาย','บันทึกรายการขายและดูประวัติ']];
+function head(){const t=TABS.find(x=>x[0]==tab);return `<h2>${t[1]}</h2><p class="sub">${t[2]}</p>`}
+
+function vDash(){
+ const ss=S.sales.filter(inP),rev=ss.reduce((a,s)=>a+s.qty*s.price,0),cg=ss.reduce((a,s)=>a+s.cogs,0),pf=rev-cg;
+ const by={};ss.forEach(s=>{const b=by[s.name]=by[s.name]||{q:0,r:0,c:0};b.q+=s.qty;b.r+=s.qty*s.price;b.c+=s.cogs});
+ const dv=[];for(let k=6;k>=0;k--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-k);
+  const a=S.sales.filter(s=>new Date(s.date).toDateString()==d.toDateString());
+  const r=a.reduce((z,s)=>z+s.qty*s.price,0),c=a.reduce((z,s)=>z+s.cogs,0);dv.push({d,r,p:r-c})}
+ const mx=Math.max(1,...dv.map(x=>x.r));
+ const empty=S.ing.filter(i=>stock(i)<=0);
+ const P=[['day','วันนี้'],['month','เดือนนี้'],['all','ทั้งหมด']];
+ return head()+`<div class="seg">${P.map(p=>`<button class="${period==p[0]?'on':''}" onclick="setP('${p[0]}')">${p[1]}</button>`).join('')}</div>
+ <div class="grid" style="margin-bottom:16px"><div class="hero"><div class="mute">${pf>=0?'กำไร':'ขาดทุน'}</div><div class="big">${f(pf)}</div><div class="mute">${rev?f(pf/rev*100)+'% ของยอดขาย':'ยังไม่มีรายการขาย'}</div></div>
+ <div class="card" style="margin:0"><div class="mute">ยอดขาย</div><div class="big">${f(rev)}</div></div>
+ <div class="card" style="margin:0"><div class="mute">ต้นทุนสินค้าที่ขาย</div><div class="big">${f(cg)}</div></div></div>
+ <div class="card"><h3>7 วันล่าสุด</h3><div class="mute" style="margin-bottom:10px">แท่งอ่อนคือยอดขาย แท่งเข้มคือส่วนที่เป็นกำไร</div>
+ <div class="bars">${dv.map(x=>`<div class="col"><div class="track"><div class="bar" style="height:${x.r/mx*100}%"><i style="height:${x.r?Math.max(x.p,0)/x.r*100:0}%"></i></div></div><span>${x.d.toLocaleDateString('th-TH',{weekday:'short'})}</span></div>`).join('')}</div></div>
+ <div class="card"><h3>กำไรแยกตามสินค้า</h3><div class="tw"><table><tr><th>สินค้า</th><th class="n">ขาย (ชิ้น)</th><th class="n">ยอดขาย</th><th class="n">ต้นทุน</th><th class="n">กำไร</th></tr>
+ ${Object.keys(by).map(k=>{const b=by[k];return `<tr><td>${esc(k)}</td><td class="n">${f(b.q)}</td><td class="n">${f(b.r)}</td><td class="n">${f(b.c)}</td><td class="n ${b.r-b.c>=0?'ok':'bad'}">${f(b.r-b.c)}</td></tr>`}).join('')||'<tr><td colspan="5" class="mute">ยังไม่มีรายการขายในช่วงนี้ ไปแท็บขายเพื่อบันทึก</td></tr>'}</table></div></div>
+ <div class="two"><div class="card"><h3>สินค้าสำเร็จรูปคงเหลือ</h3>${S.rec.map(r=>`<div>${esc(r.name)}: <b>${f((S.fin[r.id]||{}).q)}</b> ชิ้น</div>`).join('')||'<div class="mute">ยังไม่มีสูตร</div>'}${empty.length?`<p class="warn">วัตถุดิบหมด: ${empty.map(i=>esc(i.name)).join(', ')}</p>`:''}</div>
+ <div class="card"><h3>สำรองข้อมูล</h3><p class="mute">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้ กดสำรองไว้เป็นระยะ</p><div class="row"><button class="btn g s" onclick="exp()">ดาวน์โหลดไฟล์สำรอง</button><label style="flex:1 1 160px">นำเข้าไฟล์สำรอง<input type="file" accept=".json" onchange="imp(this)"></label></div></div></div>`}
+
+function vIng(){
+ return head()+`<div class="card"><h3>รับวัตถุดิบเข้า</h3><div class="mute">ซื้อมาราคาไม่เท่าเดิมก็รับเข้าได้เลย ระบบแยกเป็นล็อตใหม่ และเวลาผลิตจะใช้ล็อตเก่าก่อนเสมอ</div>
+ <div class="row"><label>วัตถุดิบ<select id="ri">${opts(S.ing)}</select></label><label>จำนวนที่รับ<input id="rq" type="number" step="any" inputmode="decimal"></label><label>ราคารวมที่จ่าย (บาท)<input id="rp" type="number" step="any" inputmode="decimal"></label><button class="btn" onclick="receive()">รับเข้า</button></div></div>
+ <div class="two">${S.ing.map(i=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${esc(i.name)}</h3><div class="big ${stock(i)<=0?'bad':''}">${f(stock(i))} <span class="mute">${esc(i.unit)}</span></div></div>
+ ${i.lots.map((l,k)=>`<div class="lot"><span>${dt(l.d)}${k==0?'<span class="tag">ใช้ก่อน</span>':''}</span><span>${f(l.q)} ${esc(i.unit)} ราคา ${f(l.c)}</span></div>`).join('')||'<div class="mute">หมดสต็อก</div>'}</div>`).join('')}</div>
+ <div class="card" style="margin-top:16px"><h3>เพิ่มวัตถุดิบใหม่</h3><div class="row"><label>ชื่อ<input id="in"></label><label>หน่วย เช่น กก. ฟอง<input id="iu"></label><button class="btn" onclick="addIng()">เพิ่ม</button></div></div>`}
+
+function vRec(){
+ return head()+S.rec.map(r=>{const uc=unitCost(r),cm=canMake(r);return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h3>${esc(r.name)}</h3><span class="pill ${cm>0?'ok':'bad'}">${r.lines.length?(cm>0?'ผลิตได้ตอนนี้ '+cm+' ชุด':'วัตถุดิบไม่พอ'):'ยังไม่มีวัตถุดิบในสูตร'}</span></div>
+ <div class="mute">1 ชุดได้ ${f(r.yield)} ชิ้น ขายชิ้นละ ${f(r.price)} บาท</div>
+ <div class="tw"><table><tr><th>วัตถุดิบ</th><th class="n">ปริมาณต่อชุด</th><th class="n">ต้นทุน</th><th></th></tr>
+ ${r.lines.map((l,k)=>{const i=ing(l.ing);return `<tr><td>${esc(i.name)}</td><td class="n">${f(l.qty)} ${esc(i.unit)}</td><td class="n">${f(sim(i,l.qty))}</td><td class="n"><button class="btn g s" onclick="delLine('${r.id}',${k})">ลบ</button></td></tr>`}).join('')}
+ <tr><td>ค่าอื่นๆ เช่น ห่อ ค่าแรง แก๊ส</td><td></td><td class="n">${f(r.extra)}</td><td></td></tr></table></div>
+ <div class="grid" style="margin:14px 0"><div><div class="mute">ต้นทุนต่อชุด</div><div class="big">${f(batchCost(r))}</div></div><div><div class="mute">ต้นทุนต่อชิ้น</div><div class="big">${f(uc)}</div></div><div><div class="mute">กำไรต่อชิ้น</div><div class="big ${r.price>=uc?'ok':'bad'}">${f(r.price-uc)}</div></div><div><div class="mute">กำไรต่อชุด</div><div class="big ${r.price>=uc?'ok':'bad'}">${f((r.price-uc)*r.yield)}</div></div></div>
+ <div class="row"><label>เพิ่มวัตถุดิบในสูตร<select id="li${r.id}">${opts(S.ing)}</select></label><label>ปริมาณต่อชุด<input id="lq${r.id}" type="number" step="any" inputmode="decimal"></label><button class="btn" onclick="addLine('${r.id}')">เพิ่ม</button><button class="btn g" onclick="check('${r.id}')">ตรวจวัตถุดิบ</button></div></div>`}).join('')+
+ `<div class="card"><h3>สร้างสูตรใหม่</h3><div class="row"><label>ชื่อสินค้า<input id="rn"></label><label>ได้กี่ชิ้นต่อชุด<input id="ry" type="number" inputmode="decimal"></label><label>ราคาขายต่อชิ้น<input id="rpz" type="number" inputmode="decimal"></label><label>ค่าอื่นๆ ต่อชุด<input id="rx" type="number" inputmode="decimal"></label><button class="btn" onclick="addRec()">สร้างสูตร</button></div></div>`}
+
+function vProd(){
+ return head()+`<div class="card"><h3>ผลิตสินค้า</h3><div class="mute">ถ้าวัตถุดิบไม่พอ ระบบจะเด้งแจ้งว่าขาดอะไรเท่าไหร่ และจะไม่ตัดสต็อกให้</div><div class="row"><label>สินค้า<select id="pr">${opts(S.rec)}</select></label><label>จำนวนชุด<input id="pb" type="number" step="any" value="1" inputmode="decimal"></label><button class="btn" onclick="produce()">ผลิต</button></div></div>
+ <div class="card"><h3>สินค้าสำเร็จรูปคงเหลือ</h3>${S.rec.map(r=>{const x=S.fin[r.id]||{q:0,c:0};return `<div class="lot"><span>${esc(r.name)}</span><span>${f(x.q)} ชิ้น ต้นทุนเฉลี่ย ${x.q>0?f(x.c/x.q):'-'}</span></div>`}).join('')}</div>`}
+
+function vSell(){
+ const r0=S.rec[0];
+ return head()+`<div class="card"><h3>บันทึกการขาย</h3><div class="row"><label>สินค้า<select id="sr" onchange="document.getElementById('sp').value=rec(this.value).price">${opts(S.rec)}</select></label><label>จำนวนชิ้น<input id="sq" type="number" value="1" inputmode="decimal"></label><label>ราคาต่อชิ้น<input id="sp" type="number" value="${r0?r0.price:0}" inputmode="decimal"></label><button class="btn" onclick="sell()">บันทึกขาย</button></div></div>
+ <div class="card"><h3>รายการขายล่าสุด</h3><div class="tw"><table><tr><th>เวลา</th><th>สินค้า</th><th class="n">ชิ้น</th><th class="n">ยอดขาย</th><th class="n">กำไร</th></tr>
+ ${S.sales.slice(-20).reverse().map(s=>`<tr><td>${new Date(s.date).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(s.name)}</td><td class="n">${f(s.qty)}</td><td class="n">${f(s.qty*s.price)}</td><td class="n">${f(s.qty*s.price-s.cogs)}</td></tr>`).join('')||'<tr><td colspan="5" class="mute">ยังไม่มีรายการขาย</td></tr>'}</table></div></div>`}
+
+function render(){
+ const nav=TABS.map(t=>`<button class="${tab==t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');
+ document.getElementById('side').innerHTML=nav;document.getElementById('bnav').innerHTML=nav;
+ document.getElementById('app').innerHTML={dash:vDash,ing:vIng,rec:vRec,prod:vProd,sell:vSell}[tab]();
+}
+render();
+</script>
+</body>
+</html>
