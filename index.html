@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Num Bekery</title>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <meta name="theme-color" content="#5b3fd1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Num Bekery">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
+<link rel="icon" type="image/png" href="icon-v2-192.png">
 <meta name="claude:search" content="ระบบหลังบ้านร้านเบเกอรี่ รับวัตถุดิบเป็นล็อตตามราคาที่ซื้อ ใช้ล็อตเก่าก่อน (FIFO) คำนวณต้นทุนสูตรต่อชุดและต่อชิ้น ตัดสต็อกอัตโนมัติเมื่อผลิต แจ้งเตือนเมื่อวัตถุดิบไม่พอ บันทึกขายและดูกำไรขาดทุน หน้าจอใช้ได้ทั้งคอมและมือถือ">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
@@ -29,6 +29,8 @@ aside{position:sticky;top:0;height:100vh;padding:26px 14px;background:var(--card
 .brand small{display:block;font:400 12px Sarabun,sans-serif;color:var(--mute);margin-top:2px}
 .logo{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover;box-shadow:0 4px 12px rgba(90,50,20,.3)}
 .mtop{display:none}
+.chip{display:flex;align-items:center;gap:6px;font:400 12px Sarabun,sans-serif;color:var(--mute)}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .nv{display:flex;flex-direction:column;gap:4px;margin-top:24px}
 .nv button{text-align:left;border:0;background:none;color:var(--ink);font:inherit;padding:11px 14px;border-radius:12px;cursor:pointer}
 .nv button:hover{background:var(--soft)}
@@ -94,9 +96,9 @@ h2{font-size:22px}.hero .big{font-size:34px}
 </style>
 </head>
 <body>
-<div class="mtop"><img class="logo" src="logo.png" alt=""><span>Num Bekery<small>ระบบหลังบ้านร้านเบเกอรี่</small></span></div>
+<div class="mtop"><img class="logo" src="logo.png?v=2" alt=""><span>Num Bekery<small>ระบบหลังบ้านร้านเบเกอรี่</small></span><div class="chip" style="margin-left:auto"></div></div>
 <div class="shell">
-<aside><div class="brand"><img class="logo" src="logo.png" alt=""><span>Num Bekery<small>ระบบหลังบ้านร้านเบเกอรี่</small></span></div><div class="nv" id="side"></div></aside>
+<aside><div class="brand"><img class="logo" src="logo.png?v=2" alt=""><span>Num Bekery<small>ระบบหลังบ้านร้านเบเกอรี่</small></span></div><div class="chip" style="padding:10px 10px 0"></div><div class="nv" id="side"></div></aside>
 <main id="app"></main>
 </div>
 <nav id="bnav"></nav>
@@ -125,48 +127,67 @@ function load(){
  return seed();
 }
 let S=load(),tab='dash',period='all';
-/* ---- sync กับ Google Sheet ---- */
-const API='https://script.google.com/macros/s/AKfycbyC32bf97haoHRFeitJEeoS0K17V6nbzm2HZ6OT60p4lVrjEDQfpNEO1ZzprwwWB0A/exec';
-const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
-let PW=ls('nb_pass')||'',VER=+(ls('nb_ver')||0),DIRTY=ls('nb_dirty')=='1',busy=false,again=false,st='',pt;
-function setSt(t){st=t;const e=document.getElementById('sync');if(e)e.textContent=t}
-const saveLocal=()=>{ls(KEY,JSON.stringify(S));ls('nb_ver',String(VER));ls('nb_dirty',DIRTY?'1':'0')};
-const save=()=>{DIRTY=true;saveLocal();setSt('กำลังบันทึก…');clearTimeout(pt);pt=setTimeout(push,700)};
-async function api(body){
- const r=body?await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
-  :await fetch(API+'?pass='+encodeURIComponent(PW)+'&t='+Date.now());
- return r.json()}
-function authFail(){PW='';ls('nb_pass',null);login('รหัสไม่ถูกต้อง ลองใหม่อีกครั้ง')}
-async function push(){
- if(!PW)return login();if(busy){again=true;return}busy=true;
- try{const r=await api({pass:PW,base:VER,state:S});
-  if(r.ok){VER=r.version;DIRTY=false;saveLocal();setSt('บันทึกลง Google Sheet แล้ว')}
-  else if(r.error=='wrong_pass')authFail();
-  else if(r.error=='conflict'){S=r.state;VER=r.version;DIRTY=false;saveLocal();render();
-   say('มีการแก้ไขจากอีกเครื่องก่อนหน้า ระบบโหลดข้อมูลล่าสุดแล้ว กรุณาทำรายการล่าสุดอีกครั้ง',1);setSt('อัปเดตจากอีกเครื่องแล้ว')}
-  else setSt('บันทึกไม่สำเร็จ จะลองใหม่')}
- catch(e){setSt('ออฟไลน์อยู่ ข้อมูลเก็บในเครื่องไว้ก่อน จะส่งขึ้น Sheet เมื่อออนไลน์')}
- busy=false;if(again){again=false;push()}}
-async function pull(){
- if(!PW)return login();if(DIRTY)return push();
- try{setSt('กำลังโหลดจาก Google Sheet…');const r=await api();
-  if(!r.ok)return r.error=='wrong_pass'?authFail():setSt('โหลดไม่สำเร็จ');
-  if(r.state){if(r.version!=VER||JSON.stringify(r.state)!=JSON.stringify(S)){S=r.state;VER=r.version;saveLocal();closeM();render()}setSt('ข้อมูลตรงกับ Google Sheet แล้ว')}
-  else{VER=r.version||0;DIRTY=true;await push()}}
- catch(e){setSt('ออฟไลน์อยู่ ใช้ข้อมูลในเครื่องไปก่อน')}}
-function login(msg){document.getElementById('modal').innerHTML=`<div class="ov"><div class="dlg n" role="dialog"><h3>เข้าสู่ระบบร้าน</h3><p class="mute">ใส่รหัสเดียวกับที่ตั้งไว้ใน Apps Script ใส่ครั้งเดียวต่อเครื่อง</p>${msg?`<p class="bad">${msg}</p>`:''}<label>รหัส<input id="pw" type="password" onkeydown="if(event.key=='Enter')doLogin()"></label><div class="row"><button class="btn" onclick="doLogin()">เข้าสู่ระบบ</button></div></div></div>`;setTimeout(()=>{const e=document.getElementById('pw');if(e)e.focus()},50)}
-function doLogin(){const v=$('pw').trim();if(!v)return;PW=v;ls('nb_pass',v);closeM();pull()}
-function logout(){PW='';ls('nb_pass',null);login()}
-function boot(){pull();addEventListener('online',()=>DIRTY?push():pull());
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&!busy)pull()})}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}markDirty()};
 const $=id=>document.getElementById(id).value;
 const num=id=>parseFloat($(id));
 const f=n=>(+n||0).toLocaleString('th-TH',{maximumFractionDigits:2});
+const fp=n=>(+n||0).toLocaleString('th-TH',{maximumFractionDigits:4});
+const perK=(u,c)=>u=='กรัม'?' (= '+f(c*1000)+' บาท/กก.)':u=='มล.'?' (= '+f(c*1000)+' บาท/ลิตร)':'';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ing=id=>S.ing.find(x=>x.id==id);
 const rec=id=>S.rec.find(x=>x.id==id);
 const uid=p=>p+(S.n++);
 const dt=t=>new Date(t).toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+
+/* ---- Google Sheet sync ---- */
+const SHEET_URL='https://script.google.com/macros/s/AKfycbyC32bf97haoHRFeitJEeoS0K17V6nbzm2HZ6OT60p4lVrjEDQfpNEO1ZzprwwWB0A/exec';
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
+let pass=LS('nb_pass')||'',ver=LS('nb_ver')===null?null:Number(LS('nb_ver')),dirty=LS('nb_dirty')==='1';
+let st=pass?'idle':'off',busy=false,again=false,pt=null,lastPull=0,lastSync=null,pending=null;
+const ST={off:['var(--mute)','ยังไม่เชื่อม Sheet'],idle:['var(--ok)','เชื่อม Sheet แล้ว'],busy:['var(--warn)','กำลังซิงค์...'],pend:['var(--warn)','รอส่งข้อมูล'],err:['var(--bad)','ซิงค์ไม่สำเร็จ']};
+function chip(){const m=ST[st];document.querySelectorAll('.chip').forEach(e=>e.innerHTML='<i style="background:'+m[0]+'"></i>'+m[1])}
+function setSt(x){st=x;if(x=='idle')lastSync=new Date();chip();refreshCard()}
+function syncCard(){
+ if(!pass)return '<h3>เชื่อม Google Sheet</h3><p class="mute">ใส่รหัสผ่านที่ตั้งไว้ใน Apps Script เพื่อให้คอมและมือถือใช้ข้อมูลชุดเดียวกัน</p><div class="row"><label>รหัสผ่าน<input id="pw" type="password" autocomplete="off"></label><button class="btn" onclick="connect()">เชื่อมต่อ</button></div>';
+ return '<h3>Google Sheet</h3><p class="mute"><b style="color:'+ST[st][0]+'">'+ST[st][1]+'</b>'+(lastSync?' ซิงค์ล่าสุด '+lastSync.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'')+'<br>บันทึกแล้วระบบส่งขึ้น Sheet ให้อัตโนมัติ</p><div class="row"><button class="btn s" onclick="sync(true)">ซิงค์ตอนนี้</button><button class="btn g s" onclick="disconnect()">ตัดการเชื่อมต่อ</button></div>'}
+function refreshCard(){const e=document.getElementById('synccard');if(e)e.innerHTML=syncCard()}
+function markDirty(){dirty=true;LS('nb_dirty','1');if(pass){setSt('pend');clearTimeout(pt);pt=setTimeout(()=>sync(),900)}}
+function connect(){const v=$('pw').trim();if(!v)return say('ใส่รหัสผ่านก่อน',1);pass=v;LS('nb_pass',v);setSt('busy');sync(true)}
+function disconnect(){pass='';ver=null;dirty=false;LS('nb_pass',null);LS('nb_ver',null);LS('nb_dirty',null);setSt('off');say('ตัดการเชื่อมต่อแล้ว ข้อมูลในเครื่องยังอยู่ครบ')}
+async function pullSheet(){return (await fetch(SHEET_URL+'?pass='+encodeURIComponent(pass))).json()}
+async function postSheet(b){return (await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)})).json()}
+function fail(){setSt('err');say('ซิงค์ไม่สำเร็จ ข้อมูลยังเก็บอยู่ในเครื่อง ระบบจะลองส่งใหม่',1)}
+function badPass(){pass='';LS('nb_pass',null);setSt('off');say('รหัสผ่านไม่ถูกต้อง',1)}
+async function pushSheet(base){
+ const r=await postSheet({pass,base,state:S});
+ if(r.ok){ver=r.version;LS('nb_ver',String(ver));dirty=false;LS('nb_dirty','0');setSt('idle');return}
+ if(r.error=='conflict'){pending=r;setSt('pend');return askMerge(false)}
+ if(r.error=='wrong_pass')return badPass();
+ throw 0}
+function take(g){S=g.state;ver=g.version;LS('nb_ver',String(ver));dirty=false;LS('nb_dirty','0');try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setSt('idle');render();say('โหลดข้อมูลล่าสุดจาก Sheet แล้ว')}
+async function sync(manual){
+ if(!pass)return;
+ if(busy){again=true;return}
+ busy=true;setSt('busy');
+ try{
+  if(dirty&&ver!==null){await pushSheet(ver)}
+  else{
+   const g=await pullSheet();
+   if(!g.ok){g.error=='wrong_pass'?badPass():fail()}
+   else if(!g.state){await pushSheet(g.version)}
+   else if(ver===null){pending=g;setSt('pend');askMerge(true)}
+   else if(g.version!==ver){take(g)}
+   else{setSt('idle');if(manual)say('ข้อมูลเป็นปัจจุบันแล้ว')}
+  }
+ }catch(e){fail()}
+ finally{busy=false;lastPull=Date.now();if(again){again=false;setTimeout(sync,300)}}
+}
+function askMerge(first){
+ document.getElementById('modal').innerHTML='<div class="ov"><div class="dlg n" role="alertdialog"><h3>'+(first?'พบข้อมูลใน Sheet แล้ว':'มีอีกเครื่องบันทึกข้อมูลไปก่อน')+'</h3><p>'+(first?'ข้อมูลในเครื่องนี้กับใน Sheet ไม่เหมือนกัน เลือกว่าจะใช้ชุดไหน ถ้านี่คือมือถือหรือเครื่องที่ยังไม่เคยกรอกข้อมูล ให้เลือกใช้ข้อมูลจาก Sheet':'ข้อมูลใน Sheet ใหม่กว่าเครื่องนี้ ถ้าโหลดจาก Sheet การแก้ไขที่ยังไม่ได้ส่งจากเครื่องนี้จะหายไป')+'</p><div class="row" style="flex-direction:column;align-items:stretch"><button class="btn" onclick="useSheet()">ใช้ข้อมูลจาก Sheet</button><button class="btn g" onclick="useLocal()">ใช้ข้อมูลเครื่องนี้ ทับ Sheet</button></div></div></div>'}
+function useSheet(){closeM();take(pending)}
+async function useLocal(){closeM();busy=true;setSt('busy');try{await pushSheet(pending.version)}catch(e){fail()}finally{busy=false}}
+addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&pass&&!dirty&&Date.now()-lastPull>20000)sync()});
+addEventListener('online',()=>{if(pass)sync()});
 
 /* ---- stock by lots, oldest first (FIFO) ---- */
 const stock=i=>i.lots.reduce((s,l)=>s+l.q,0);
@@ -190,8 +211,10 @@ function addIng(){const name=$('in').trim(),unit=$('iu').trim();if(!name||!unit)
 function receive(){const i=ing($('ri')),q=num('rq'),p=num('rp');
  if(!i)return say('ยังไม่มีวัตถุดิบ เพิ่มก่อน',1);
  if(!(q>0)||!(p>=0))return say('ใส่จำนวนและราคารวมให้ถูกต้อง',1);
- i.lots.push({id:uid('l'),d:Date.now(),q,c:p/q});i.last=p/q;(S.rcv=S.rcv||[]).push({id:uid('v'),date:new Date().toISOString(),ing:i.id,name:i.name,unit:i.unit,q,p});save();render();
- say('รับเข้า '+i.name+' '+f(q)+' '+i.unit+' ราคา '+f(p/q)+' บาท ต่อ '+i.unit+' เป็นล็อตใหม่')}
+ i.lots.push({id:uid('l'),d:Date.now(),q,c:p/q});i.last=p/q;save();render();
+ say('รับเข้า '+i.name+' '+f(q)+' '+i.unit+' ราคา '+fp(p/q)+' บาท ต่อ '+i.unit+perK(i.unit,p/q)+' เป็นล็อตใหม่')}
+function prev(){const i=ing($('ri')),q=num('rq'),p=num('rp'),e=document.getElementById('rprev');if(!e)return;
+ e.textContent=(i&&q>0&&p>=0)?'ราคาต่อหน่วย = '+f(p)+' ÷ '+f(q)+' = '+fp(p/q)+' บาท ต่อ '+i.unit+perK(i.unit,p/q):''}
 function addRec(){const name=$('rn').trim(),y=num('ry'),p=num('rpz'),x=num('rx')||0;
  if(!name||!(y>0)||!(p>=0))return say('กรอกชื่อ จำนวนชิ้นต่อชุด และราคาขาย',1);
  S.rec.push({id:uid('r'),name,yield:y,price:p,extra:x,lines:[]});save();render();say('สร้างสูตรแล้ว เพิ่มวัตถุดิบในสูตรได้เลย')}
@@ -235,44 +258,8 @@ addEventListener('appinstalled',()=>{dip=null;if(tab=='dash')render()});
 function inst(){if(!dip)return;dip.prompt();dip.userChoice.finally(()=>{dip=null;render()})}
 function go(t){tab=t;closeM();render();window.scrollTo(0,0)}
 function setP(v){period=v;render()}
-function range(per,ref){const a=new Date(ref);a.setHours(0,0,0,0);let b;
- if(per=='day'){b=new Date(a);b.setDate(a.getDate()+1)}
- else if(per=='week'){a.setDate(a.getDate()-(a.getDay()+6)%7);b=new Date(a);b.setDate(a.getDate()+7)}
- else if(per=='month'){a.setDate(1);b=new Date(a);b.setMonth(a.getMonth()+1)}
- else return [new Date(0),new Date(8.64e15)];return [a,b]}
-const within=(x,r)=>{const d=new Date(x.date);return d>=r[0]&&d<r[1]};
-const inP=s=>within(s,range(period,new Date()));
-/* ---- export รายงาน CSV ---- */
-const PER=[['day','รายวัน'],['week','รายสัปดาห์'],['month','รายเดือน'],['all','ทั้งหมด']];
-function expM(){const t=new Date(),iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
- document.getElementById('modal').innerHTML=`<div class="ov" onclick="closeM()"><div class="dlg n" role="dialog" onclick="event.stopPropagation()"><h3>Export รายงาน</h3><p class="mute">ได้ไฟล์ .csv เปิดด้วย Excel หรือ Google Sheet ได้</p>
- <label>รายงาน<select id="xt"><option value="all">สรุปรวมทั้งหมด</option><option value="sales">กำไรรายการขาย</option><option value="rcv">รับเข้าวัตถุดิบ</option></select></label>
- <label>ช่วงเวลา<select id="xp" onchange="document.getElementById('xdw').style.display=this.value=='all'?'none':''">${PER.map(p=>`<option value="${p[0]}"${p[0]==(period=='all'?'day':period)?' selected':''}>${p[1]}</option>`).join('')}</select></label>
- <label id="xdw">วันที่ในช่วงที่ต้องการ (รายสัปดาห์นับจันทร์ถึงอาทิตย์)<input id="xd" type="date" value="${iso}"></label>
- <div class="row"><button class="btn g" onclick="closeM()">ยกเลิก</button><button class="btn" onclick="doExp()">ดาวน์โหลด</button></div></div></div>`}
-const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const ts=x=>{const d=new Date(x);return ymd(d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-const r2=n=>Math.round((+n||0)*100)/100;
-function doExp(){const t=$('xt'),per=$('xp'),ref=$('xd')?new Date($('xd')+'T12:00'):new Date();
- if(per!='all'&&isNaN(ref))return say('เลือกวันที่ก่อน',1);
- const R=range(per,ref),lb=per=='all'?'ทั้งหมด':(per=='day'?ymd(R[0]):ymd(R[0])+' ถึง '+ymd(new Date(R[1]-864e5)));
- const ss=S.sales.filter(x=>within(x,R)).sort((a,b)=>a.date<b.date?-1:1),rv=(S.rcv||[]).filter(x=>within(x,R)).sort((a,b)=>a.date<b.date?-1:1);
- const rev=ss.reduce((a,x)=>a+x.qty*x.price,0),cg=ss.reduce((a,x)=>a+x.cogs,0),buy=rv.reduce((a,x)=>a+x.p,0);
- const rows=[['Num Bekery รายงาน'+{all:'สรุปรวม',sales:'กำไรรายการขาย',rcv:'รับเข้าวัตถุดิบ'}[t]],['ช่วงเวลา',lb],[]];
- if(t=='all'){rows.push(['สรุป'],['ยอดขาย',r2(rev)],['ต้นทุนสินค้าที่ขาย',r2(cg)],['กำไร',r2(rev-cg)],['ค่ารับเข้าวัตถุดิบ',r2(buy)],[]);
-  const by={};ss.forEach(x=>{const b=by[x.name]=by[x.name]||[0,0,0];b[0]+=x.qty;b[1]+=x.qty*x.price;b[2]+=x.cogs});
-  rows.push(['กำไรแยกตามสินค้า'],['สินค้า','ชิ้น','ยอดขาย','ต้นทุน','กำไร']);Object.keys(by).forEach(k=>rows.push([k,by[k][0],r2(by[k][1]),r2(by[k][2]),r2(by[k][1]-by[k][2])]));rows.push([]);
-  if(per!='day'){const dd={};ss.forEach(x=>{const k=ymd(new Date(x.date)),b=dd[k]=dd[k]||[0,0,0];b[0]+=x.qty*x.price;b[1]+=x.cogs});rv.forEach(x=>{const k=ymd(new Date(x.date)),b=dd[k]=dd[k]||[0,0,0];b[2]+=x.p});
-   rows.push(['สรุปรายวัน'],['วันที่','ยอดขาย','ต้นทุนสินค้าที่ขาย','กำไร','ค่ารับเข้าวัตถุดิบ']);Object.keys(dd).sort().forEach(k=>rows.push([k,r2(dd[k][0]),r2(dd[k][1]),r2(dd[k][0]-dd[k][1]),r2(dd[k][2])]));rows.push([])}}
- if(t!='rcv'){rows.push(['รายการขาย'],['วันเวลา','สินค้า','ชิ้น','ราคาต่อชิ้น','ยอดขาย','ต้นทุน','กำไร']);
-  ss.forEach(x=>rows.push([ts(x.date),x.name,x.qty,x.price,r2(x.qty*x.price),r2(x.cogs),r2(x.qty*x.price-x.cogs)]));
-  rows.push(['รวม','',ss.reduce((a,x)=>a+x.qty,0),'',r2(rev),r2(cg),r2(rev-cg)],[])}
- if(t!='sales'){rows.push(['รับเข้าวัตถุดิบ'],['วันเวลา','วัตถุดิบ','จำนวน','หน่วย','ราคาต่อหน่วย','ราคารวม']);
-  rv.forEach(x=>rows.push([ts(x.date),x.name,x.q,x.unit,r2(x.p/x.q),r2(x.p)]));rows.push(['รวม','','','','',r2(buy)])}
- const csv='\ufeff'+rows.map(r=>r.map(v=>{v=String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
- a.download='numbekery-'+t+'-'+(per=='all'?'all':ymd(R[0]))+'.csv';document.body.appendChild(a);a.click();a.remove();
- closeM();say('ดาวน์โหลดรายงานแล้ว: '+lb)}
+const inP=s=>{if(period=='all')return true;const d=new Date(s.date),n=new Date();
+ return period=='day'?d.toDateString()==n.toDateString():(d.getMonth()==n.getMonth()&&d.getFullYear()==n.getFullYear())};
 const opts=a=>a.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
 
 /* ---- views ---- */
@@ -287,8 +274,8 @@ function vDash(){
   const r=a.reduce((z,s)=>z+s.qty*s.price,0),c=a.reduce((z,s)=>z+s.cogs,0);dv.push({d,r,p:r-c})}
  const mx=Math.max(1,...dv.map(x=>x.r));
  const empty=S.ing.filter(i=>stock(i)<=0);
- const P=[['day','วันนี้'],['week','สัปดาห์นี้'],['month','เดือนนี้'],['all','ทั้งหมด']];
- return head()+`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start"><div class="seg">${P.map(p=>`<button class="${period==p[0]?'on':''}" onclick="setP('${p[0]}')">${p[1]}</button>`).join('')}</div><button class="btn g s" style="margin-left:auto" onclick="expM()">Export รายงาน</button></div>
+ const P=[['day','วันนี้'],['month','เดือนนี้'],['all','ทั้งหมด']];
+ return head()+`<div class="seg">${P.map(p=>`<button class="${period==p[0]?'on':''}" onclick="setP('${p[0]}')">${p[1]}</button>`).join('')}</div>
  <div class="grid" style="margin-bottom:16px"><div class="hero"><div class="mute">${pf>=0?'กำไร':'ขาดทุน'}</div><div class="big">${f(pf)}</div><div class="mute">${rev?f(pf/rev*100)+'% ของยอดขาย':'ยังไม่มีรายการขาย'}</div></div>
  <div class="card tint t-pk" style="margin:0"><div class="mute">ยอดขาย</div><div class="big">${f(rev)}</div></div>
  <div class="card tint t-hn" style="margin:0"><div class="mute">ต้นทุนสินค้าที่ขาย</div><div class="big">${f(cg)}</div></div></div>
@@ -296,14 +283,14 @@ function vDash(){
  <div class="bars">${dv.map(x=>`<div class="col"><div class="track"><div class="bar" style="height:${x.r/mx*100}%"><i style="height:${x.r?Math.max(x.p,0)/x.r*100:0}%"></i></div></div><span>${x.d.toLocaleDateString('th-TH',{weekday:'short'})}</span></div>`).join('')}</div></div>
  <div class="card"><h3>กำไรแยกตามสินค้า</h3><div class="tw"><table><tr><th>สินค้า</th><th class="n">ขาย (ชิ้น)</th><th class="n">ยอดขาย</th><th class="n">ต้นทุน</th><th class="n">กำไร</th></tr>
  ${Object.keys(by).map(k=>{const b=by[k];return `<tr><td>${esc(k)}</td><td class="n">${f(b.q)}</td><td class="n">${f(b.r)}</td><td class="n">${f(b.c)}</td><td class="n ${b.r-b.c>=0?'ok':'bad'}">${f(b.r-b.c)}</td></tr>`}).join('')||'<tr><td colspan="5" class="mute">ยังไม่มีรายการขายในช่วงนี้ ไปแท็บขายเพื่อบันทึก</td></tr>'}</table></div></div>
- <div class="two"><div class="card"><h3>สินค้าสำเร็จรูปคงเหลือ</h3>${S.rec.map(r=>`<div>${esc(r.name)}: <b>${f((S.fin[r.id]||{}).q)}</b> ชิ้น</div>`).join('')||'<div class="mute">ยังไม่มีสูตร</div>'}${empty.length?`<p class="warn">วัตถุดิบหมด: ${empty.map(i=>esc(i.name)).join(', ')}</p>`:''}</div>
- ${standalone()?'':`<div class="card tint t-mn"><h3>ติดตั้งเป็นแอป</h3>${dip?'<p class="mute">ติดตั้งแล้วเปิดจากไอคอนบนหน้าจอได้เลย ไม่ต้องเปิดเบราว์เซอร์</p><button class="btn" onclick="inst()">ติดตั้งแอป</button>':'<p class="mute">คอมและ Android (Chrome): กดไอคอนติดตั้งที่ช่องที่อยู่เว็บ หรือเมนูจุดสามจุดแล้วเลือก ติดตั้งแอป<br>iPhone (Safari): กดปุ่มแชร์ แล้วเลือก เพิ่มไปยังหน้าจอโฮม</p>'}</div>`}<div class="card"><h3>ข้อมูลและการสำรอง</h3><p class="mute">ข้อมูลเก็บใน Google Sheet ทุกเครื่องเห็นชุดเดียวกัน</p><p id="sync">${esc(st)}</p><div class="row"><button class="btn g s" onclick="pull()">โหลดข้อมูลล่าสุด</button><button class="btn g s" onclick="logout()">ออกจากระบบเครื่องนี้</button></div><div class="row"><button class="btn g s" onclick="exp()">ดาวน์โหลดไฟล์สำรอง</button><label style="flex:1 1 160px">นำเข้าไฟล์สำรอง<input type="file" accept=".json" onchange="imp(this)"></label></div></div></div>`}
+ <div class="two"><div class="card" id="synccard">${syncCard()}</div><div class="card"><h3>สินค้าสำเร็จรูปคงเหลือ</h3>${S.rec.map(r=>`<div>${esc(r.name)}: <b>${f((S.fin[r.id]||{}).q)}</b> ชิ้น</div>`).join('')||'<div class="mute">ยังไม่มีสูตร</div>'}${empty.length?`<p class="warn">วัตถุดิบหมด: ${empty.map(i=>esc(i.name)).join(', ')}</p>`:''}</div>
+ ${standalone()?'':`<div class="card tint t-mn"><h3>ติดตั้งเป็นแอป</h3>${dip?'<p class="mute">ติดตั้งแล้วเปิดจากไอคอนบนหน้าจอได้เลย ไม่ต้องเปิดเบราว์เซอร์</p><button class="btn" onclick="inst()">ติดตั้งแอป</button>':'<p class="mute">คอมและ Android (Chrome): กดไอคอนติดตั้งที่ช่องที่อยู่เว็บ หรือเมนูจุดสามจุดแล้วเลือก ติดตั้งแอป<br>iPhone (Safari): กดปุ่มแชร์ แล้วเลือก เพิ่มไปยังหน้าจอโฮม</p>'}</div>`}<div class="card"><h3>สำรองข้อมูล</h3><p class="mute">ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้ กดสำรองไว้เป็นระยะ</p><div class="row"><button class="btn g s" onclick="exp()">ดาวน์โหลดไฟล์สำรอง</button><label style="flex:1 1 160px">นำเข้าไฟล์สำรอง<input type="file" accept=".json" onchange="imp(this)"></label></div></div></div>`}
 
 function vIng(){
  return head()+`<div class="card"><h3>รับวัตถุดิบเข้า</h3><div class="mute">ซื้อมาราคาไม่เท่าเดิมก็รับเข้าได้เลย ระบบแยกเป็นล็อตใหม่ และเวลาผลิตจะใช้ล็อตเก่าก่อนเสมอ</div>
- <div class="row"><label>วัตถุดิบ<select id="ri">${opts(S.ing)}</select></label><label>จำนวนที่รับ<input id="rq" type="number" step="any" inputmode="decimal"></label><label>ราคารวมที่จ่าย (บาท)<input id="rp" type="number" step="any" inputmode="decimal"></label><button class="btn" onclick="receive()">รับเข้า</button></div></div>
+ <div class="row"><label>วัตถุดิบ<select id="ri" onchange="prev()">${opts(S.ing)}</select></label><label>จำนวนที่รับ<input id="rq" type="number" step="any" inputmode="decimal" oninput="prev()"></label><label>ราคารวมที่จ่าย (บาท)<input id="rp" type="number" step="any" inputmode="decimal" oninput="prev()"></label><button class="btn" onclick="receive()">รับเข้า</button></div><div class="mute" id="rprev" style="margin-top:10px"></div></div>
  <div class="two">${S.ing.map(i=>`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${esc(i.name)}</h3><div class="big ${stock(i)<=0?'bad':''}">${f(stock(i))} <span class="mute">${esc(i.unit)}</span></div></div>
- ${i.lots.map((l,k)=>`<div class="lot${k==0?' f':''}"><span>${dt(l.d)}${k==0?'<span class="tag">ใช้ก่อน</span>':''}</span><span>${f(l.q)} ${esc(i.unit)} ราคา ${f(l.c)}</span></div>`).join('')||'<div class="mute">หมดสต็อก</div>'}<div class="row"><button class="btn dl s" onclick="askDelIng('${i.id}')">ลบวัตถุดิบนี้</button></div></div>`).join('')}</div>
+ ${i.lots.map((l,k)=>`<div class="lot${k==0?' f':''}"><span>${dt(l.d)}${k==0?'<span class="tag">ใช้ก่อน</span>':''}</span><span style="text-align:right">${f(l.q)} ${esc(i.unit)} มูลค่า ${f(l.q*l.c)} บาท<br><span class="mute">${fp(l.c)} บาท/${esc(i.unit)}${perK(i.unit,l.c)}</span></span></div>`).join('')||'<div class="mute">หมดสต็อก</div>'}<div class="row"><button class="btn dl s" onclick="askDelIng('${i.id}')">ลบวัตถุดิบนี้</button></div></div>`).join('')}</div>
  <div class="card" style="margin-top:16px"><h3>เพิ่มวัตถุดิบใหม่</h3><div class="row"><label>ชื่อ<input id="in"></label><label>หน่วย เช่น กก. ฟอง<input id="iu"></label><button class="btn" onclick="addIng()">เพิ่ม</button></div></div>`}
 
 function vRec(){
@@ -331,7 +318,7 @@ function render(){
  document.getElementById('side').innerHTML=nav;document.getElementById('bnav').innerHTML=nav;
  document.getElementById('app').innerHTML={dash:vDash,ing:vIng,rec:vRec,prod:vProd,sell:vSell}[tab]();
 }
-render();boot();
+render();chip();if(pass)sync();
 if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
