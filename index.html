@@ -146,46 +146,57 @@ let pass=LS('nb_pass')||'',ver=LS('nb_ver')===null?null:Number(LS('nb_ver')),dir
 let st=pass?'idle':'off',busy=false,again=false,pt=null,lastPull=0,lastSync=null,pending=null;
 const ST={off:['var(--mute)','ยังไม่เชื่อม Sheet'],idle:['var(--ok)','เชื่อม Sheet แล้ว'],busy:['var(--warn)','กำลังซิงค์...'],pend:['var(--warn)','รอส่งข้อมูล'],err:['var(--bad)','ซิงค์ไม่สำเร็จ']};
 function chip(){const m=ST[st];document.querySelectorAll('.chip').forEach(e=>e.innerHTML='<i style="background:'+m[0]+'"></i>'+m[1])}
-function setSt(x){st=x;if(x=='idle')lastSync=new Date();chip();refreshCard()}
+function setSt(x){st=x;if(x=='idle'){lastSync=new Date();lastErr=''}chip();refreshCard()}
 function syncCard(){
  if(!pass)return '<h3>เชื่อม Google Sheet</h3><p class="mute">ใส่รหัสผ่านที่ตั้งไว้ใน Apps Script เพื่อให้คอมและมือถือใช้ข้อมูลชุดเดียวกัน</p><div class="row"><label>รหัสผ่าน<input id="pw" type="password" autocomplete="off"></label><button class="btn" onclick="connect()">เชื่อมต่อ</button></div>';
- return '<h3>Google Sheet</h3><p class="mute"><b style="color:'+ST[st][0]+'">'+ST[st][1]+'</b>'+(lastSync?' ซิงค์ล่าสุด '+lastSync.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'')+'<br>บันทึกแล้วระบบส่งขึ้น Sheet ให้อัตโนมัติ</p><div class="row"><button class="btn s" onclick="sync(true)">ซิงค์ตอนนี้</button><button class="btn g s" onclick="disconnect()">ตัดการเชื่อมต่อ</button></div>'}
+ return '<h3>Google Sheet</h3><p class="mute"><b style="color:'+ST[st][0]+'">'+ST[st][1]+'</b>'+(lastSync?' ซิงค์ล่าสุด '+lastSync.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'')+(st=='err'&&lastErr?'<br><span class="bad">'+lastErr+'</span>':'')+'<br>บันทึกแล้วระบบส่งขึ้น Sheet ให้อัตโนมัติ</p><div class="row"><button class="btn s" onclick="sync(true)">ซิงค์ตอนนี้</button><button class="btn g s" onclick="disconnect()">ตัดการเชื่อมต่อ</button></div>'}
 function refreshCard(){const e=document.getElementById('synccard');if(e)e.innerHTML=syncCard()}
 function markDirty(){dirty=true;LS('nb_dirty','1');if(pass){setSt('pend');clearTimeout(pt);pt=setTimeout(()=>sync(),900)}}
 function connect(){const v=$('pw').trim();if(!v)return say('ใส่รหัสผ่านก่อน',1);pass=v;LS('nb_pass',v);setSt('busy');sync(true)}
 function disconnect(){pass='';ver=null;dirty=false;LS('nb_pass',null);LS('nb_ver',null);LS('nb_dirty',null);setSt('off');say('ตัดการเชื่อมต่อแล้ว ข้อมูลในเครื่องยังอยู่ครบ')}
-async function pullSheet(){return (await fetch(SHEET_URL+'?pass='+encodeURIComponent(pass))).json()}
-async function postSheet(b){return (await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)})).json()}
-function fail(){setSt('err');say('ซิงค์ไม่สำเร็จ ข้อมูลยังเก็บอยู่ในเครื่อง ระบบจะลองส่งใหม่',1)}
+async function jfetch(url,opt){
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),25000);
+ try{const r=await fetch(url,Object.assign({signal:ac.signal},opt||{}));const x=await r.text();
+  try{return JSON.parse(x)}catch(e){throw new Error('bad_json')}}
+ finally{clearTimeout(t)}}
+const pullSheet=()=>jfetch(SHEET_URL+'?pass='+encodeURIComponent(pass));
+const postSheet=b=>jfetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)});
+let lastErr='';
+function why(e){const m=(e&&e.message)||'';
+ if(e&&e.name=='AbortError')return 'หมดเวลารอ Google (เกิน 25 วินาที)';
+ if(m=='bad_json')return 'Google ตอบกลับมาไม่ใช่ข้อมูล มักเกิดจากตั้งสิทธิ์ Deploy ไม่ใช่ Anyone หรือโค้ด Apps Script มีข้อผิดพลาด';
+ if(m=='server')return 'Apps Script ตอบกลับผิดรูปแบบ';
+ return 'เชื่อมต่อ Google ไม่ได้ (อินเทอร์เน็ตหรือถูกบล็อก)'}
+function fail(e){lastErr=why(e);setSt('err');say('ซิงค์ไม่สำเร็จ: '+lastErr+' (ข้อมูลยังอยู่ในเครื่อง)',1)}
 function badPass(){pass='';LS('nb_pass',null);setSt('off');say('รหัสผ่านไม่ถูกต้อง',1)}
 async function pushSheet(base){
  const r=await postSheet({pass,base,state:S});
  if(r.ok){ver=r.version;LS('nb_ver',String(ver));dirty=false;LS('nb_dirty','0');setSt('idle');return}
  if(r.error=='conflict'){pending=r;setSt('pend');return askMerge(false)}
  if(r.error=='wrong_pass')return badPass();
- throw 0}
+ throw new Error('server')}
 function take(g){S=g.state;ver=g.version;LS('nb_ver',String(ver));dirty=false;LS('nb_dirty','0');try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setSt('idle');render();say('โหลดข้อมูลล่าสุดจาก Sheet แล้ว')}
 async function sync(manual){
  if(!pass)return;
- if(busy){again=true;return}
+ if(busy){again=true;if(manual)say('กำลังซิงค์อยู่ รอสักครู่');return}
  busy=true;setSt('busy');
  try{
   if(dirty&&ver!==null){await pushSheet(ver)}
   else{
    const g=await pullSheet();
-   if(!g.ok){g.error=='wrong_pass'?badPass():fail()}
+   if(!g.ok){g.error=='wrong_pass'?badPass():fail(new Error('server'))}
    else if(!g.state){await pushSheet(g.version)}
    else if(ver===null){pending=g;setSt('pend');askMerge(true)}
    else if(g.version!==ver){take(g)}
    else{setSt('idle');if(manual)say('ข้อมูลเป็นปัจจุบันแล้ว')}
   }
- }catch(e){fail()}
+ }catch(e){fail(e)}
  finally{busy=false;lastPull=Date.now();if(again){again=false;setTimeout(sync,300)}}
 }
 function askMerge(first){
  document.getElementById('modal').innerHTML='<div class="ov"><div class="dlg n" role="alertdialog"><h3>'+(first?'พบข้อมูลใน Sheet แล้ว':'มีอีกเครื่องบันทึกข้อมูลไปก่อน')+'</h3><p>'+(first?'ข้อมูลในเครื่องนี้กับใน Sheet ไม่เหมือนกัน เลือกว่าจะใช้ชุดไหน ถ้านี่คือมือถือหรือเครื่องที่ยังไม่เคยกรอกข้อมูล ให้เลือกใช้ข้อมูลจาก Sheet':'ข้อมูลใน Sheet ใหม่กว่าเครื่องนี้ ถ้าโหลดจาก Sheet การแก้ไขที่ยังไม่ได้ส่งจากเครื่องนี้จะหายไป')+'</p><div class="row" style="flex-direction:column;align-items:stretch"><button class="btn" onclick="useSheet()">ใช้ข้อมูลจาก Sheet</button><button class="btn g" onclick="useLocal()">ใช้ข้อมูลเครื่องนี้ ทับ Sheet</button></div></div></div>'}
 function useSheet(){closeM();take(pending)}
-async function useLocal(){closeM();busy=true;setSt('busy');try{await pushSheet(pending.version)}catch(e){fail()}finally{busy=false}}
+async function useLocal(){closeM();busy=true;setSt('busy');try{await pushSheet(pending.version)}catch(e){fail(e)}finally{busy=false}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&pass&&!dirty&&Date.now()-lastPull>20000)sync()});
 addEventListener('online',()=>{if(pass)sync()});
 

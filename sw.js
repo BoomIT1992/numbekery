@@ -1,10 +1,7 @@
-const C = 'numbekery-v2';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'logo.png'];
+const C = 'numbekery-v5';
 
-self.addEventListener('install', e => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {}));
-});
+// ไม่ดึงไฟล์ล่วงหน้า (เลิกใช้รายชื่อไฟล์ตายตัว กัน 404 เมื่อมีการเปลี่ยนชื่อไฟล์)
+self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', e => {
   e.waitUntil(
@@ -14,11 +11,14 @@ self.addEventListener('activate', e => {
   );
 });
 
-// ออนไลน์: ดึงของใหม่เสมอ (อัปเดตแล้วเห็นทันที)  ออฟไลน์: ใช้ของที่เก็บไว้
+// ออนไลน์: ดึงของใหม่เสมอ แล้วเก็บสำเนาไว้  ออฟไลน์: ใช้สำเนาที่เก็บไว้
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  // ไม่แตะคำขอไป Google Sheet (ต้องสดเสมอ และห้ามเก็บข้อมูล/รหัสผ่านไว้ในแคช)
+  const h = new URL(e.request.url);
+  if (h.origin !== location.origin && h.hostname !== 'fonts.googleapis.com' && h.hostname !== 'fonts.gstatic.com') return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then(r => {
         const copy = r.clone();
         caches.open(C).then(c => c.put(e.request, copy)).catch(() => {});
