@@ -149,7 +149,8 @@ function chip(){const m=ST[st];document.querySelectorAll('.chip').forEach(e=>e.i
 function setSt(x){st=x;if(x=='idle'){lastSync=new Date();lastErr=''}chip();refreshCard()}
 function syncCard(){
  if(!pass)return '<h3>เชื่อม Google Sheet</h3><p class="mute">ใส่รหัสผ่านที่ตั้งไว้ใน Apps Script เพื่อให้คอมและมือถือใช้ข้อมูลชุดเดียวกัน</p><div class="row"><label>รหัสผ่าน<input id="pw" type="password" autocomplete="off"></label><button class="btn" onclick="connect()">เชื่อมต่อ</button></div>';
- return '<h3>Google Sheet</h3><p class="mute"><b style="color:'+ST[st][0]+'">'+ST[st][1]+'</b>'+(lastSync?' ซิงค์ล่าสุด '+lastSync.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'')+(st=='err'&&lastErr?'<br><span class="bad">'+lastErr+'</span>':'')+'<br>บันทึกแล้วระบบส่งขึ้น Sheet ให้อัตโนมัติ</p><div class="row"><button class="btn s" onclick="sync(true)">ซิงค์ตอนนี้</button><button class="btn g s" onclick="disconnect()">ตัดการเชื่อมต่อ</button></div>'}
+ return '<h3>Google Sheet</h3><p class="mute"><b style="color:'+ST[st][0]+'">'+ST[st][1]+'</b>'+(lastSync?' ซิงค์ล่าสุด '+lastSync.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}):'')+(st=='err'&&lastErr?'<br><span class="bad">'+lastErr+'</span>':'')+'<br>บันทึกแล้วระบบส่งขึ้น Sheet ให้อัตโนมัติ</p>'+backupRow()+'<div class="row"><button class="btn s" onclick="sync(true)">ซิงค์ตอนนี้</button><button class="btn g s" onclick="disconnect()">ตัดการเชื่อมต่อ</button></div>'}
+function backupRow(){let b=null;try{b=JSON.parse(LS('nb_backup'))}catch(e){}return b?'<p class="mute">มีข้อมูลสำรองของเครื่องนี้ ('+new Date(b.t).toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})+') <button class="btn g s" onclick="askRestore()">กู้คืน</button></p>':''}
 function refreshCard(){const e=document.getElementById('synccard');if(e)e.innerHTML=syncCard()}
 function markDirty(){dirty=true;LS('nb_dirty','1');if(pass){setSt('pend');clearTimeout(pt);pt=setTimeout(()=>sync(),900)}}
 function connect(){const v=$('pw').trim();if(!v)return say('ใส่รหัสผ่านก่อน',1);pass=v;LS('nb_pass',v);setSt('busy');sync(true)}
@@ -172,10 +173,15 @@ function badPass(){pass='';LS('nb_pass',null);setSt('off');say('รหัสผ�
 async function pushSheet(base){
  const r=await postSheet({pass,base,state:S});
  if(r.ok){ver=r.version;LS('nb_ver',String(ver));dirty=false;LS('nb_dirty','0');setSt('idle');return}
- if(r.error=='conflict'){pending=r;setSt('pend');return askMerge(false)}
+ if(r.error=='conflict'){backupLocal();applyRemote(r,'มีเครื่องอื่นบันทึกข้อมูลไปก่อน จึงโหลดข้อมูลล่าสุดมาแทน การแก้ไขล่าสุดของเครื่องนี้ถูกสำรองไว้ กู้คืนได้ที่หน้าภาพรวม');return}
  if(r.error=='wrong_pass')return badPass();
  throw new Error('server')}
-function take(g){S=g.state;ver=g.version;LS('nb_ver',String(ver));dirty=false;LS('nb_dirty','0');try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setSt('idle');render();say('โหลดข้อมูลล่าสุดจาก Sheet แล้ว')}
+const editing=()=>/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
+function backupLocal(){try{LS('nb_backup',JSON.stringify({t:Date.now(),S:S}))}catch(e){}}
+function applyRemote(g,msg){S=g.state;ver=g.version;LS('nb_ver',String(ver));dirty=false;LS('nb_dirty','0');
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ setSt('idle');if(!editing())render();if(msg)say(msg)}
+// ซิงค์อัตโนมัติ: Sheet คือข้อมูลหลัก ไม่ถามผู้ใช้ ถ้าต้องแทนที่ข้อมูลในเครื่อง จะสำรองของเดิมไว้ให้กู้คืนได้เสมอ
 async function sync(manual){
  if(!pass)return;
  if(busy){again=true;if(manual)say('กำลังซิงค์อยู่ รอสักครู่');return}
@@ -186,18 +192,20 @@ async function sync(manual){
    const g=await pullSheet();
    if(!g.ok){g.error=='wrong_pass'?badPass():fail(new Error('server'))}
    else if(!g.state){await pushSheet(g.version)}
-   else if(ver===null){pending=g;setSt('pend');askMerge(true)}
-   else if(g.version!==ver){take(g)}
+   else if(ver===null){
+    const diff=JSON.stringify(S)!==JSON.stringify(g.state);if(diff)backupLocal();
+    applyRemote(g,diff?'เชื่อม Sheet แล้ว โหลดข้อมูลจาก Sheet มาใช้ ข้อมูลเดิมในเครื่องนี้ถูกสำรองไว้ กู้คืนได้ที่หน้าภาพรวม':'เชื่อม Sheet แล้ว')}
+   else if(g.version!==ver){applyRemote(g,'โหลดข้อมูลล่าสุดจาก Sheet แล้ว')}
    else{setSt('idle');if(manual)say('ข้อมูลเป็นปัจจุบันแล้ว')}
   }
  }catch(e){fail(e)}
  finally{busy=false;lastPull=Date.now();if(again){again=false;setTimeout(sync,300)}}
 }
-function askMerge(first){
- document.getElementById('modal').innerHTML='<div class="ov"><div class="dlg n" role="alertdialog"><h3>'+(first?'พบข้อมูลใน Sheet แล้ว':'มีอีกเครื่องบันทึกข้อมูลไปก่อน')+'</h3><p>'+(first?'ข้อมูลในเครื่องนี้กับใน Sheet ไม่เหมือนกัน เลือกว่าจะใช้ชุดไหน ถ้านี่คือมือถือหรือเครื่องที่ยังไม่เคยกรอกข้อมูล ให้เลือกใช้ข้อมูลจาก Sheet':'ข้อมูลใน Sheet ใหม่กว่าเครื่องนี้ ถ้าโหลดจาก Sheet การแก้ไขที่ยังไม่ได้ส่งจากเครื่องนี้จะหายไป')+'</p><div class="row" style="flex-direction:column;align-items:stretch"><button class="btn" onclick="useSheet()">ใช้ข้อมูลจาก Sheet</button><button class="btn g" onclick="useLocal()">ใช้ข้อมูลเครื่องนี้ ทับ Sheet</button></div></div></div>'}
-function useSheet(){closeM();take(pending)}
-async function useLocal(){closeM();busy=true;setSt('busy');try{await pushSheet(pending.version)}catch(e){fail(e)}finally{busy=false}}
-addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&pass&&!dirty&&Date.now()-lastPull>20000)sync()});
+function askRestore(){confirmM('กู้คืนข้อมูลสำรอง ?','ข้อมูลใน Sheet ตอนนี้จะถูกแทนที่ด้วยข้อมูลสำรองของเครื่องนี้',"doRestore()",'กู้คืน')}
+function doRestore(){try{const b=JSON.parse(LS('nb_backup'));S=b.S;LS('nb_backup',null);save();closeM();render();say('กู้คืนแล้ว กำลังส่งขึ้น Sheet')}catch(e){say('กู้คืนไม่สำเร็จ',1)}}
+// ดึงข้อมูลใหม่จาก Sheet ทุก 20 วินาที (และเมื่อกลับมาเปิดหน้านี้) ยกเว้นตอนกำลังพิมพ์
+setInterval(()=>{if(pass&&document.visibilityState=='visible'&&!busy&&!editing())sync()},20000);
+addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&pass&&!editing())sync()});
 addEventListener('online',()=>{if(pass)sync()});
 
 /* ---- stock by lots, oldest first (FIFO) ---- */
